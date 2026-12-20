@@ -22,6 +22,10 @@
 
 数据（localStorage）不进仓库，每台浏览器自存。
 
+## 正式访问域名
+
+**https://jnjscfw.pages.dev/**（主站）；旧域名 `jinanshijishibiaobaiqiang.pages.dev` 与 GitHub Pages 仍可用，数据因共用同一个 KV 命名空间而完全共享。
+
 ## 快速部署（本机无 Git，推荐）
 
 1. 打开 https://github.com/new ，创建仓库（如 campus-wall），不要自动生成 README，点 Create repository。
