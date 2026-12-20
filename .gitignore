@@ -1,0 +1,12 @@
+tmp/
+scripts/
+output/
+_check_video.py
+_ocr_check.py
+cleanup-*.json
+cleanup-*.md
+douyin_note_*
+*.ps1
+妄想山海*
+.DS_Store
+Thumbs.db

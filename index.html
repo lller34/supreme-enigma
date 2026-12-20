@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>济南市技师学院表白墙</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;background:#09090e url("assets/blueprint_jinan_live.webp") no-repeat center center / cover fixed;color:#e8eaf2;min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 20% 30%,rgba(0,212,255,0.07) 0%,transparent 40%),radial-gradient(circle at 80% 70%,rgba(124,58,237,0.05) 0%,transparent 40%),linear-gradient(180deg,#0f0f16 0%,#09090e 100%);pointer-events:none;z-index:-1}
+nav{position:sticky;top:0;z-index:60;backdrop-filter:blur(16px)saturate(180%);-webkit-backdrop-filter:blur(16px)saturate(180%);background:rgba(15,15,22,0.7);border-bottom:1px solid rgba(255,255,255,0.06);box-shadow:0 4px 24px rgba(0,0,0,0.35)}
+.nav-wrap{max-width:1200px;margin:0 auto;padding:0.9rem 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.brand{font-weight:800;font-size:1.2rem;letter-spacing:0.08em;color:#fff;text-decoration:none;display:flex;align-items:center;gap:0.5rem}
+.brand .dot{width:8px;height:8px;border-radius:50%;background:#00d4ff;box-shadow:0 0 10px #00d4ff;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.6;transform:scale(1.2)}}
+.nav-links{display:flex;gap:1.8rem;align-items:center;flex-wrap:wrap}
+.nav-links a{color:#c9d1e6;text-decoration:none;font-size:0.95rem;font-weight:500;transition:color .25s;position:relative}
+.nav-links a::after{content:"";position:absolute;bottom:-4px;left:0;width:0;height:2px;background:linear-gradient(90deg,#00d4ff,#7c3aed);transition:width .25s}
+.nav-links a:hover{color:#fff}.nav-links a:hover::after{width:100%}
+.btn-primary{background:linear-gradient(135deg,#00d4ff,#7c3aed);color:#fff;border:none;padding:0.7rem 1.4rem;border-radius:10px;font-weight:700;font-size:0.95rem;cursor:pointer;box-shadow:0 0 20px rgba(0,212,255,0.35);transition:transform .15s,filter .15s}
+.btn-primary:hover{filter:brightness(1.15);transform:translateY(-1px)}
+.btn-outline{background:transparent;color:#c9d1e6;border:1px solid rgba(255,255,255,0.15);padding:0.7rem 1.2rem;border-radius:10px;font-weight:600;cursor:pointer;transition:.25s}
+.btn-outline:hover{border-color:#00d4ff;color:#fff}
+.btn-danger{background:rgba(255,77,109,0.15);color:#ff4d6d;border:1px solid rgba(255,77,109,0.35);padding:0.55rem 1rem;border-radius:8px;font-weight:600;cursor:pointer;font-size:0.85rem}
+.btn-danger:hover{background:rgba(255,77,109,0.3)}
+.hero{position:relative;width:100%;padding:2.2rem 1.25rem 0.75rem;max-width:1200px;margin:0 auto}
+.hero-img-wrap{width:100%;aspect-ratio:16/6;border-radius:20px;overflow:hidden;position:relative;border:1px solid rgba(255,255,255,0.1);box-shadow:0 20px 60px rgba(0,0,0,0.5)}
+.hero-img-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.site-title{position:absolute;bottom:1.2rem;left:1.2rem;right:1.2rem;font-size:clamp(1.8rem,6vw,3.2rem);font-weight:900;line-height:1.15;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,0.6);letter-spacing:-0.02em}
+.site-title em{font-style:normal;color:#00d4ff}
+main{max-width:1200px;margin:0 auto;padding:1rem}
+.view{display:none}
+.view.active{display:block}
+.wall-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:1rem}
+.wall-title{font-size:1.25rem;font-weight:800;display:flex;align-items:center;gap:0.6rem}
+.wall-title .count{color:#00d4ff;font-variant-numeric:tabular-nums}
+.wall-sub{color:#94a3b8;font-size:0.95rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.25rem}
+.card{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:1.1rem;backdrop-filter:blur(12px);position:relative;transition:transform .2s,border-color .2s,box-shadow .2s;display:flex;flex-direction:column;gap:0.9rem}
+.card:hover{border-color:rgba(0,212,255,0.25);transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,0.45)}
+.card-header{display:flex;align-items:center;gap:0.9rem}
+.avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#1a1a22;border:1px solid rgba(255,255,255,0.12)}
+.avatar.anon{background:#16161e;color:#888;display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:700}
+.card-author{display:flex;flex-direction:column;gap:2px}
+.card-author .name{font-weight:700;font-size:0.95rem;color:#fff}
+.card-author .tag{font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:#00d4ff;font-weight:700}
+.card-author .tag.nonanon{color:#7c3aed}
+.card-meta-top{font-size:0.8rem;color:#94a3b8;margin-left:auto}
+.card-content{font-size:1.02rem;line-height:1.6;color:#e8eaf2;word-break:break-all}
+.replies{margin-top:0.6rem;border-top:1px solid rgba(255,255,255,0.05);padding-top:0.7rem;display:flex;flex-direction:column;gap:0.6rem}
+.reply{display:flex;gap:0.7rem;align-items:flex-start}
+.reply .avatar{width:28px;height:28px}
+.reply-body{flex:1}
+.reply-header{display:flex;align-items:center;gap:0.6rem;font-size:0.8rem;margin-bottom:0.2rem}
+.reply-name{font-weight:700;color:#fff}
+.reply-time{color:#6b7280}
+.reply-content{font-size:0.9rem;color:#c9d1e6;line-height:1.5;word-break:break-all}
+.reply-actions{margin-top:0.3rem}
+.small-btn{background:transparent;border:none;color:#94a3b8;cursor:pointer;font-size:0.78rem;padding:0.2rem 0.5rem;border-radius:6px;transition:.2s}
+.small-btn:hover{color:#00d4ff;background:rgba(0,212,255,0.1)}
+.reply-input{display:flex;gap:0.5rem;margin-top:0.5rem}
+.reply-input textarea{flex:1;min-height:36px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:0.6rem;color:#e8eaf2;font:inherit;resize:none}
+.reply-input button{background:linear-gradient(135deg,#00d4ff,#7c3aed);color:#fff;border:none;border-radius:8px;padding:0 1rem;font-weight:700;cursor:pointer}
+.card-meta{display:flex;align-items:center;justify-content:space-between;font-size:0.82rem;color:#94a3b8;margin-top:auto}
+.actions{display:flex;align-items:center;gap:1rem}
+.like-btn{display:inline-flex;align-items:center;gap:0.45rem;background:transparent;border:none;color:#94a3b8;cursor:pointer;font-size:0.82rem;font-weight:700;transition:.25s}
+.like-btn.liked{color:#ff4d6d}
+.like-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;transition:.25s}
+.like-btn.liked svg{fill:#ff4d6d;stroke:#ff4d6d;transform:scale(1.15)}
+.fab{position:fixed;right:1.25rem;bottom:1.25rem;z-index:60}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(6px);z-index:100;display:none;align-items:center;justify-content:center;padding:1rem}
+.modal{background:rgba(20,20,26,0.9);border:1px solid rgba(255,255,255,0.1);border-radius:20px;width:100%;max-width:520px;max-height:88vh;overflow:auto;padding:1.75rem;backdrop-filter:blur(20px);box-shadow:0 25px 80px rgba(0,0,0,0.6);animation:modalIn .3s ease;position:relative}
+@keyframes modalIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.modal .close{position:absolute;top:1rem;right:1rem;background:none;border:none;color:#94a3b8;font-size:1.6rem;cursor:pointer;line-height:1}
+.modal h2{font-size:1.3rem;margin-bottom:1rem;display:flex;align-items:center;gap:0.6rem}
+.form-group{margin-bottom:1.1rem}
+.form-group label{display:block;font-size:0.9rem;color:#94a3b8;margin-bottom:0.45rem;font-weight:600}
+textarea{width:100%;min-height:130px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:1rem;color:#e8eaf2;font:inherit;resize:vertical;outline:none;transition:border .2s}
+textarea:focus{border-color:#00d4ff;box-shadow:0 0 0 3px rgba(0,212,255,0.15)}
+.radio-group{display:flex;align-items:center;gap:1rem;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:0.75rem}
+.radio-item{display:flex;align-items:center;gap:0.5rem;cursor:pointer;color:#c9d1e6}
+.radio-item input{accent-color:#00d4ff}
+.avatar-upload{display:flex;align-items:center;gap:0.9rem}
+.avatar-preview{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#1a1a22;border:1px solid rgba(255,255,255,0.12)}
+.form-actions{display:flex;gap:0.75rem;margin-top:0.5rem}
+.btn-cancel{flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#c9d1e6;padding:0.8rem 1rem;border-radius:10px;font-weight:600;cursor:pointer}
+.btn-submit{flex:1.5;background:linear-gradient(135deg,#00d4ff,#7c3aed);color:#fff;border:none;padding:0.8rem 1rem;border-radius:10px;font-weight:700;cursor:pointer;box-shadow:0 0 20px rgba(0,212,255,0.35)}
+.toast{position:fixed;bottom:calc(1.25rem + 75px);left:50%;transform:translate(-50%,110px);background:rgba(15,15,22,0.94);color:#fff;padding:0.9rem 1.5rem;border-radius:12px;border:1px solid rgba(255,255,255,0.1);box-shadow:0 10px 40px rgba(0,0,0,0.4);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:115;font-size:0.95rem;font-weight:600;display:flex;align-items:center;gap:0.6rem}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{border-top:1px solid rgba(255,255,255,0.06);margin-top:3rem;padding:2.2rem 1.25rem 3rem;text-align:center}
+.socials{display:flex;justify-content:center;gap:1.5rem;margin-bottom:1.3rem;flex-wrap:wrap}
+.social{display:inline-flex;align-items:center;gap:0.5rem;color:#94a3b8;text-decoration:none;font-size:0.95rem;font-weight:600;transition:color .25s}
+.social:hover{color:#00d4ff}
+.social svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+.copyright{color:#6b7280;font-size:0.85rem;letter-spacing:0.05em}
+.section-title{font-size:1.2rem;font-weight:800;margin-bottom:1rem;color:#fff;display:flex;align-items:center;gap:0.5rem}
+/* Profile page (screenshot-style) */
+.profile-page{max-width:640px;margin:0 auto;padding:0.5rem 0 2rem}
+.profile-page-header{display:flex;align-items:center;justify-content:space-between;padding:0.5rem 0 1.2rem}
+.pp-title{font-size:1.35rem;font-weight:800;color:#fff;letter-spacing:0.02em}
+.pp-btn{background:none;border:none;font-size:1.05rem;cursor:pointer;padding:0.4rem 0.2rem}
+.pp-cancel{color:#9aa3b2}
+.pp-save{color:#4da3ff;font-weight:700}
+.pp-save:hover{color:#7cbeff}
+.pp-avatar-wrap{display:flex;flex-direction:column;align-items:center;padding:1.2rem 0 1.8rem}
+.pp-avatar-circle{width:120px;height:120px;border-radius:50%;background:#2a2a32;position:relative;overflow:hidden;cursor:pointer;border:2px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center}
+.pp-avatar-img{width:100%;height:100%;object-fit:cover;display:block}
+.pp-avatar-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
+.pp-avatar-circle:hover .pp-avatar-overlay{opacity:1}
+.pp-avatar-hint{margin-top:0.9rem;color:#8b93a3;font-size:0.95rem;cursor:pointer}
+.pp-form{display:flex;flex-direction:column;gap:0}
+.pp-row{display:flex;align-items:center;gap:1rem;padding:1rem 0;border-bottom:1px solid rgba(255,255,255,0.06);min-height:56px}
+.pp-label{width:90px;flex-shrink:0;color:#e8eaf2;font-size:1rem;font-weight:500}
+.pp-sub{color:#8b93a3;font-size:0.82rem;font-weight:400;margin-left:2px}
+.pp-input{flex:1;background:transparent;border:none;outline:none;color:#fff;font-size:1rem;font:inherit;padding:0.2rem 0}
+.pp-input::placeholder{color:#5f6675}
+.pp-hint{color:#6f7785;font-size:0.82rem;padding:0.45rem 0 0.9rem 90px;line-height:1.5;border-bottom:1px solid rgba(255,255,255,0.03)}
+.pp-row-link{cursor:pointer}
+.pp-value{flex:1;color:#c9d1e6;font-size:0.98rem;text-align:right;padding-right:0.4rem}
+.pp-arrow{color:#6f7785;font-size:1.4rem;line-height:1;width:20px;text-align:right}
+.pp-prefs{display:flex;flex-wrap:wrap;gap:0.5rem;justify-content:flex-end}
+.pp-pref-tag{color:#c9d1e6;font-size:0.92rem}
+.pp-pref-tag:not(:last-child)::after{content:"";margin:0}
+.pp-gender-picker,.pp-pref-picker{display:flex;flex-wrap:wrap;gap:0.6rem;padding:0.8rem 0 1rem 90px;border-bottom:1px solid rgba(255,255,255,0.06)}
+.pp-chip{background:rgba(255,255,255,0.05);color:#c9d1e6;border:1px solid rgba(255,255,255,0.1);padding:0.45rem 1rem;border-radius:999px;font-size:0.9rem;cursor:pointer;transition:.2s}
+.pp-chip:hover{border-color:rgba(0,212,255,0.4);color:#fff}
+.pp-chip.active{background:rgba(0,212,255,0.12);color:#00d4ff;border-color:rgba(0,212,255,0.45)}
+.pp-divider{height:1px;background:rgba(255,255,255,0.06);margin:1.5rem 0 1rem}
+.pp-section-title{font-size:1rem;font-weight:800;color:#fff;margin-bottom:0.8rem}
+.pp-friend-add{display:flex;gap:0.6rem;margin-bottom:0.8rem;align-items:center}
+.pp-friend-add .pp-input{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:0.7rem 0.9rem}
+.pp-friend-list{display:flex;flex-direction:column;gap:0.6rem}
+.pp-friend-list .friend-item{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:0.8rem 1rem}
+.pp-friend-list .friend-info{display:flex;align-items:center;gap:0.8rem}
+.pp-friend-list .name{font-weight:700;color:#fff;font-size:0.95rem}
+.pp-friend-list .meta{color:#6b7280;font-size:0.78rem;margin-top:2px}
+@media(max-width:640px){
+  .pp-label{width:72px;font-size:0.92rem}
+  .pp-hint{padding-left:72px}
+  .pp-gender-picker,.pp-pref-picker{padding-left:72px}
+  .pp-avatar-circle{width:100px;height:100px}
+  .pp-row{padding:0.85rem 0}
+}
+.friend-list{margin-top:1rem}
+.friend-item{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:0.8rem 1rem;margin-bottom:0.7rem}
+.friend-info{display:flex;align-items:center;gap:0.8rem;flex:1}
+.chat-area{display:flex;gap:1rem;margin-top:1rem;height:420px}
+.chat-sidebar{width:300px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:1rem;display:flex;flex-direction:column}
+.chat-window{flex:1;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+.chat-header{padding:1rem;border-bottom:1px solid rgba(255,255,255,0.06);font-weight:700;color:#fff}
+.chat-messages{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:0.8rem}
+.msg{display:flex;gap:0.7rem;max-width:75%}
+.msg.me{flex-direction:row-reverse;align-self:flex-end}
+.msg-bubble{padding:0.7rem 0.9rem;border-radius:12px;background:#1a1a22;color:#e8eaf2}
+.msg.me .msg-bubble{background:linear-gradient(135deg,#00d4ff,#7c3aed);color:#fff}
+.msg-time{font-size:0.7rem;color:#6b7280;margin-top:2px}
+.chat-input{display:flex;padding:0.8rem;border-top:1px solid rgba(255,255,255,0.06)}
+.chat-input textarea{flex:1;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:0.7rem;color:#e8eaf2;font:inherit;resize:none}
+.chat-input button{background:linear-gradient(135deg,#00d4ff,#7c3aed);color:#fff;border:none;border-radius:10px;padding:0 1.2rem;font-weight:700;cursor:pointer;margin-left:0.6rem}
+.admin-card{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:1.2rem;backdrop-filter:blur(12px);margin-bottom:1rem}
+.admin-card .post-meta{font-size:0.8rem;color:#94a3b8;margin-bottom:0.6rem}
+.admin-actions{display:flex;gap:0.6rem}
+@media(max-width:640px){
+.nav-wrap{flex-direction:column;align-items:flex-start;padding:0.9rem 1rem;gap:0.6rem}
+.nav-links{gap:1rem;font-size:0.9rem}
+.hero{padding:1.3rem 1rem 0.5rem}
+.site-title{font-size:1.9rem}
+.grid{grid-template-columns:1fr;gap:1rem}
+.card{padding:1rem}
+.fab{right:1rem;bottom:1rem}
+.chat-area{flex-direction:column;height:auto}
+.chat-sidebar{width:100%;height:200px}
+footer{padding:1.8rem 1rem 2.2rem}}
+</style>
+</head>
+<body>
+<nav>
+<div class="nav-wrap">
+<a href="#" class="brand" onclick="showView('wall')"><span class="dot"></span> 济南市技师学院表白墙</a>
+<div class="nav-links">
+<a href="#" onclick="showView('wall')">首页墙</a>
+<a href="#" onclick="openPostModal()">发布投稿</a>
+<a href="#" onclick="showView('about')">关于我们</a>
+<a href="#" onclick="openProfileEntry()">个人中心</a>
+<a href="admin-login.html" id="navAdmin">后台登录</a>
+</div>
+</div>
+</nav>
+<header class="hero">
+<div class="hero-img-wrap">
+<img src="assets/blueprint_jinan_live.webp" alt="蓝图背景" loading="lazy">
+</div>
+<div class="site-title">「济南市技师学院表白墙」</div>
+</header>
+<main>
+<section id="view-wall" class="view active">
+<div class="wall-header">
+<div class="wall-title">匿名墙 <span class="count" id="postCount">0</span> 条</div>
+<div class="wall-sub">表白 · 互助 · 寻人寻物 · 碎碎念</div>
+</div>
+<div class="grid" id="wallGrid"></div>
+</section>
+<section id="view-about" class="view">
+<div style="max-width:700px;margin:0 auto;text-align:center;padding:2rem">
+<h1 style="font-size:2rem;margin-bottom:1rem;color:#fff">关于我们</h1>
+<p style="color:#94a3b8;line-height:1.8">济南市技师学院表白墙是本校学生轻量化匿名交流平台，支持表白、校园互助、寻人寿物、日常碎碎念。</p>
+<p style="color:#94a3b8;line-height:1.8;margin-top:1rem">所有内容仅供校园交流使用，请遵守校纪校规与法律法规。</p>
+</div>
+</section>
+<section id="view-profile" class="view">
+<div class="profile-page">
+  <div class="profile-page-header">
+    <button class="pp-btn pp-cancel" onclick="cancelProfile()">取消</button>
+    <div class="pp-title">个人资料</div>
+    <button class="pp-btn pp-save" onclick="saveProfile()">保存</button>
+  </div>
+
+  <div class="pp-avatar-wrap">
+    <div class="pp-avatar-circle" onclick="document.getElementById('profileAvatarFile').click()" title="更换头像">
+      <img id="profileAvatar" class="pp-avatar-img" src="" alt="头像">
+      <div class="pp-avatar-overlay">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </div>
+    </div>
+    <div class="pp-avatar-hint" onclick="document.getElementById('profileAvatarFile').click()">添加头像</div>
+    <input type="file" accept="image/*" id="profileAvatarFile" style="display:none">
+  </div>
+
+  <div class="pp-form">
+    <div class="pp-row">
+      <div class="pp-label">昵称</div>
+      <input id="profileNameInput" class="pp-input" type="text" maxlength="20" placeholder="请输入昵称">
+    </div>
+    <div class="pp-hint">昵称长度为2-20个字符</div>
+
+    <div class="pp-row">
+      <div class="pp-label">ID</div>
+      <input id="profileIdInput" class="pp-input" type="text" maxlength="16" placeholder="user_xxxxx">
+    </div>
+    <div class="pp-hint">请使用字母、数字以及下划线，长度为4-16个字符</div>
+
+    <div class="pp-row pp-row-link" onclick="editProfileLink()">
+      <div class="pp-label">链接</div>
+      <div class="pp-value" id="profileLinkDisplay">可添加小红书主页等外部链接</div>
+      <div class="pp-arrow">›</div>
+    </div>
+
+    <div class="pp-row pp-row-link" onclick="toggleGenderPicker()">
+      <div class="pp-label">性别<span class="pp-sub">（仅自己可见）</span></div>
+      <div class="pp-value" id="profileGenderDisplay">男</div>
+      <div class="pp-arrow">›</div>
+    </div>
+    <div class="pp-gender-picker" id="genderPicker" style="display:none">
+      <button class="pp-chip" data-gender="男" onclick="selectGender('男')">男</button>
+      <button class="pp-chip" data-gender="女" onclick="selectGender('女')">女</button>
+      <button class="pp-chip" data-gender="保密" onclick="selectGender('保密')">保密</button>
+    </div>
+
+    <div class="pp-row pp-row-link" onclick="togglePrefPicker()">
+      <div class="pp-label">内容偏好<span class="pp-sub">（仅自己可见）</span></div>
+      <div class="pp-value pp-prefs" id="profilePrefsDisplay">
+        <span class="pp-pref-tag">校园</span>
+        <span class="pp-pref-tag">古代</span>
+        <span class="pp-pref-tag">二次元</span>
+        <span class="pp-pref-tag">玄幻</span>
+      </div>
+      <div class="pp-arrow">›</div>
+    </div>
+    <div class="pp-pref-picker" id="prefPicker" style="display:none">
+      <button class="pp-chip" data-pref="校园" onclick="togglePref('校园')">校园</button>
+      <button class="pp-chip" data-pref="古代" onclick="togglePref('古代')">古代</button>
+      <button class="pp-chip" data-pref="二次元" onclick="togglePref('二次元')">二次元</button>
+      <button class="pp-chip" data-pref="玄幻" onclick="togglePref('玄幻')">玄幻</button>
+      <button class="pp-chip" data-pref="音乐" onclick="togglePref('音乐')">音乐</button>
+      <button class="pp-chip" data-pref="运动" onclick="togglePref('运动')">运动</button>
+      <button class="pp-chip" data-pref="美食" onclick="togglePref('美食')">美食</button>
+      <button class="pp-chip" data-pref="科技" onclick="togglePref('科技')">科技</button>
+    </div>
+  </div>
+
+  <div class="pp-divider"></div>
+  <div class="pp-section-title">我的好友</div>
+  <div class="pp-friend-add">
+    <input type="text" id="friendNameInput" placeholder="输入好友用户名" class="pp-input" style="flex:1">
+    <button class="btn-primary" onclick="addFriend()" style="padding:0.7rem 1rem;white-space:nowrap">加好友</button>
+  </div>
+  <div id="friendList" class="pp-friend-list"></div>
+
+  <div class="chat-area" id="chatArea" style="display:none;margin-top:1rem">
+    <div class="chat-sidebar">
+      <div style="font-weight:700;color:#fff;margin-bottom:0.6rem">私聊</div>
+      <div id="chatFriendList" style="overflow-y:auto;flex:1"></div>
+    </div>
+    <div class="chat-window">
+      <div class="chat-header" id="chatHeader">私聊</div>
+      <div class="chat-messages" id="chatMessages"></div>
+      <div class="chat-input">
+        <textarea id="chatInput" placeholder="输入消息..." rows="1"></textarea>
+        <button class="btn-primary" onclick="sendChatMessage()">发送</button>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+<section id="view-adminLogin" class="view">
+<div class="profile-card" style="max-width:400px;margin:0 auto">
+<div class="section-title" style="justify-content:center">后台登录</div>
+<div class="form-group">
+<label>管理密码</label>
+<input type="password" id="adminPass" value="admin" style="width:100%;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:0.8rem;color:#e8eaf2">
+</div>
+<div class="form-actions" style="margin-top:1rem">
+<button class="btn-outline" onclick="showView('wall')">取消</button>
+<button class="btn-primary" onclick="adminLogin()">登录后台</button>
+</div>
+</div>
+</section>
+<section id="view-adminPanel" class="view">
+<div class="wall-header">
+<div class="wall-title">后台监管</div>
+<button class="btn-outline" onclick="showView('wall')">返回首页</button>
+</div>
+<div id="adminList"></div>
+</section>
+</main>
+<div class="fab">
+<button class="btn-primary" onclick="openPostModal()">+ 发布投稿</button>
+</div>
+
+<!-- 个人中心登录弹窗 -->
+<div class="overlay" id="profileLoginOverlay" onclick="closeProfileLogin()">
+  <div class="modal" onclick="event.stopPropagation()" style="max-width:420px">
+    <button class="close" onclick="closeProfileLogin()">×</button>
+    <h2>登录个人中心</h2>
+    <div class="form-group">
+      <label>选择已有账号</label>
+      <select id="profileLoginSelect" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:0.8rem;color:#e8eaf2;font:inherit">
+      </select>
+    </div>
+    <div style="text-align:center;color:#6f7785;font-size:0.85rem;margin:0.5rem 0">或</div>
+    <div class="form-group">
+      <label>新用户名（自动创建）</label>
+      <input id="profileLoginName" type="text" placeholder="输入昵称" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:0.8rem;color:#e8eaf2;font:inherit">
+    </div>
+    <div class="form-actions">
+      <button class="btn-cancel" onclick="closeProfileLogin()">取消</button>
+      <button class="btn-submit" onclick="confirmProfileLogin()">登录并进入</button>
+    </div>
+  </div>
+</div><div class="overlay" id="postOverlay" onclick="closePostModal()">
+<div class="modal" onclick="event.stopPropagation()">
+<button class="close" onclick="closePostModal()">×</button>
+<h2>匿名投稿</h2>
+<div class="form-group">
+<label for="postContent">投稿内容</label>
+<textarea id="postContent" placeholder="输入你想说的话..."></textarea>
+</div>
+<div class="form-group">
+<label>投稿方式</label>
+<div class="radio-group">
+<label class="radio-item"><input type="radio" name="postMode" value="anon" checked> 匿名</label>
+<label class="radio-item"><input type="radio" name="postMode" value="real"> 非匿名</label>
+</div>
+</div>
+<div class="form-group" id="postAvatarGroup" style="display:none">
+<label>头像（非匿名）</label>
+<div class="avatar-upload">
+<img id="postAvatarPreview" class="avatar-preview" src="" alt="头像预览">
+<label style="cursor:pointer;margin-left:0.6rem">上传头像<input type="file" accept="image/*" id="postAvatarFile" style="display:none"></label>
+</div>
+</div>
+<div class="form-actions">
+<button class="btn-cancel" onclick="closePostModal()">取消</button>
+<button class="btn-submit" onclick="submitPost()">提交投稿</button>
+</div>
+</div>
+</div>
+<div class="toast" id="toast">✅ 投稿成功，审核后上墙</div>
+<footer>
+<div class="socials">
+<a href="#" class="social" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2.04C6.5 2.04 2 6.53 2 12.06c0 5.22 4.06 9.46 9.29 9.98.68.09.94-.23.94-.52v-2.73c-3.93.84-4.76-1.3-4.76-1.3-.64-1.61-1.56-2.03-1.56-2.03-1.27-.87.09-.86.09-.86 1.43.1 2.18 1.46 2.18 1.46 1.25 2.17 3.31 1.54 4.12 1.18.12-.92.47-1.54.84-1.89-3.13-.4-6.43-1.57-6.43-7.69v-1.92c-.37-.26-.91-1.06-.38-1.36.27-.35 1.17-.43 2.29-.43 1.48 0 2.38.96 2.62 1.42.21.29.27.48.25.56 1.04-.1 2.15-.38 3.3-.38 2.29 0 4.06 1.16 4.06 3.26 0 2.43-.58 4.65-1.96 5.39.58.18 1.23.27 1.92.27 2.3 0 4.45-1.93 4.45-4.72 0-3.27-2.22-5.62-5.71-5.62-1.23 0-2.36.45-3.07 1.05 0 0 .69-.22 2.27-.81a3.87 3.87 0 0 0-1.13-2.79c0-.64.22-1.2.6-1.61-.22-.06-.44-.15-.72-.18-.55-.1-1.16-.15-1.81-.15-1.27 0-2.35.69-2.35 1.54 0 .53.28 1.01.68 1.36-.56.02-1.01.31-1.43.68-.31-.01-.61-.14-.9-.34C2.74 12.67 2 10.7 2 8c0-2.36 1.18-4.32 3-5.52.91-.6 1.89-.91 2.94-.91 2.05 0 3.69 1.59 3.69 3.55 0 2.13-.88 3.89-2.19 5.06.42.18.86.47 1.34.75-.39 1.26-.61 2.69-.61 4.17 0 1.45.43 2.78 1.21 3.73" fill="currentColor"/></svg> QQ</a>
+<a href="#" class="social" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2.04c-5.5 0-10 4.49-10 10.03 0 4.49 2.89 8.32 6.94 9.63-.22-.2-.47-.41-.69-.94s-.16-1.03-.16-1.03c-.27-.71-.01-1.31.24-1.66.34-.48.64-.95 1.08-1.41 1.27-1.37 1.99-3.23 1.99-3.23.38-.96 1.02-1.59 1.82-1.59 1.34 0 2.07 1.28 2.07 1.28 1.09 1.84 3.02 1.31 3.75 1.01.21-.79.42-1.62.67-2.29-2.37-.45-4.86-1.19-4.86-5.36 0-1.18.42-2.14 1.14-2.9-.11-.28-.54-1.42.13-2.95 0 0 .93-.26 3.05 1.12.9-.22 1.85-.33 2.81-.33 2.44 0 4.41 1.79 4.41 4.02 0 2.88-1.6 5.38-3.95 5.82.28.18.59.55.5 1.04v1.98c0 .34.1.69.28.92 1.47-.29 2.87-.64 4.27-1.07-1.03 1.46-2.41 2.34-3.94 2.34-.27 0-.54-.02-.82-.06 1.58.9 3.56 1.47 5.69 1.47 6.83 0 10.56-5.68 10.56-10.58 0-1.61-.33-3.18-.91-4.6" fill="currentColor"/></svg> 微信公众号</a>
+</div>
+<div class="copyright">© 2026 济南市技师学院表白墙 · 本站内容由本校学生匿名投稿，仅供校园交流使用</div>
+</footer>
+<script>
+const STORAGE_KEY = 'jnsjxs_bq_v4';
+let state = {
+currentUserId: null,
+users: [
+{id:'u1',name:'管理员',avatar:'',isAdmin:true},
+{id:'u2',name:'张同学',avatar:'',isAdmin:false},
+{id:'u3',name:'李同学',avatar:'',isAdmin:false},
+{id:'u4',name:'王同学',avatar:'',isAdmin:false}
+],
+posts: [
+{id:'p1',content:'图书馆三楼靠窗位置光线最好，推荐给需要安静复习的学弟学妹～',authorId:'u2',anonymous:false,time:Date.now()-2*3600*1000,likes:0,likedBy:[],replies:[]},
+{id:'p2',content:'食堂第二窗口新出的奶茶超级好喝，强烈安利！',authorId:'u3',anonymous:false,time:Date.now()-5*3600*1000,likes:0,likedBy:[],replies:[]},
+{id:'p3',content:'丢了一把黑色钥匙串，钥匙扣是个小企鹅，捡到的好心人请联系我，有酬谢！',authorId:'u4',anonymous:true,time:Date.now()-86400*1000,likes:0,likedBy:[],replies:[]}
+],
+friends: [],
+chats: {},
+pendingAvatar: '',
+currentChatId: null
+};
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function load(){
+try{
+const raw = localStorage.getItem(STORAGE_KEY);
+if(raw){ state = JSON.parse(raw); }
+}catch(e){
+console.warn('localStorage 读取失败，使用默认数据', e);
+localStorage.removeItem(STORAGE_KEY);
+}
+}
+function ensureUserFields(){
+  state.users.forEach(u=>{
+    if(u.customId === undefined) u.customId = u.id;
+    if(u.gender === undefined) u.gender = '男';
+    if(u.prefs === undefined) u.prefs = ['校园','古代','二次元','玄幻'];
+    if(u.link === undefined) u.link = '';
+  });
+}
+load();
+ensureUserFields();
+function getUser(id){ return state.users.find(u=>u.id===id) || {id:'guest',name:'访客',avatar:'',isAdmin:false,customId:'guest',gender:'男',prefs:[],link:''}; }
+function defaultAvatar(name){
+const h = name.split('').reduce((a,c)=>a+c.charCodeAt(0),0);
+const colors=['#00d4ff','#7c3aed','#ff4d6d','#22c55e','#f59e0b'];
+return `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='20' fill='${colors[h%colors]}'/%3E%3Ctext x='20' y='24' font-family='sans-serif' font-size='14' fill='%23fff' text-anchor='middle' font-weight='700'%3E${name.charAt(0)}%3C/text%3E%3C/svg%3E`;
+}
+const ANON_AVATAR = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='20' fill='%2316161e'/%3E%3Cpath d='M12 16a4 4 0 1 1 8 0 4 4 0 0 1-8 0zM8 30a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2z' stroke='%23666' stroke-width='2' fill='none'/%3E%3C/svg%3E`;
+function showView(id){
+try{
+document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
+var el=document.getElementById(id);
+if(el){ el.classList.add('active'); }
+if(id==='wall'){ renderWall(); }
+else if(id==='profile'){ renderProfile(); }
+else if(id==='adminPanel'){ renderAdminPanel(); }
+updateNavAdmin();
+}catch(e){ console.error('showView error', e); }
+}
+function updateNavAdmin(){
+const btn=document.getElementById('navAdmin');
+if(!btn) return;
+if(state.currentUserId){
+const u=getUser(state.currentUserId);
+btn.textContent = u.isAdmin ? '后台管理' : '后台登录';
+btn.onclick = u.isAdmin ? ()=>showView('adminPanel') : ()=>showView('adminLogin');
+}else{
+btn.textContent='后台登录';
+btn.onclick=()=>showView('adminLogin');
+}
+}
+function renderWall(){
+const grid=document.getElementById('wallGrid');
+const count=document.getElementById('postCount');
+if(!grid) return;
+grid.innerHTML='';
+count.textContent=state.posts.length;
+const me=state.currentUserId?getUser(state.currentUserId):null;
+[...state.posts].reverse().forEach(post=>{
+const isAnon=post.anonymous;
+const author=getUser(post.authorId);
+const showName = isAnon ? '匿名用户' : author.name;
+const showAvatar = isAnon ? ANON_AVATAR : (author.avatar||defaultAvatar(author.name));
+const card=document.createElement('article');
+card.className='card';
+card.innerHTML='<div class="card-header">' +
+'<img class="avatar ' + (isAnon?'anon':'') + '" src="' + showAvatar + '" alt="avatar">' +
+'<div class="card-author">' +
+'<div class="name">' + escapeHtml(showName) + '</div>' +
+'<div class="tag ' + (isAnon?'anon':'nonanon') + '">' + (isAnon?'匿名':'实名') + '</div>' +
+'</div>' +
+'<div class="card-meta-top">' + relativeTime(post.time) + '</div>' +
+'</div>' +
+'<div class="card-content">' + escapeHtml(post.content) + '</div>' +
+'<div class="replies" id="replies-' + post.id + '">' +
+post.replies.map(r=>{
+const ra=getUser(r.authorId);
+return '<div class="reply"><img class="avatar" src="' + (ra.avatar||defaultAvatar(ra.name)) + '" alt="avatar"><div class="reply-body"><div class="reply-header"><span class="reply-name">' + escapeHtml(ra.name) + '</span><span class="reply-time">' + relativeTime(r.time) + '</span></div><div class="reply-content">' + escapeHtml(r.content) + '</div><div class="reply-actions"><button class="small-btn" onclick="toggleReplyLike(' + post.id + ', ' + r.id + ')">❤️ <span class="rlikes">' + (r.likes||0) + '</span></button></div></div></div>';
+}).join('') +
+'<div class="reply-input">' +
+'<textarea class="replyText" id="replyInput-' + post.id + '" placeholder="写下回复..." rows="1"></textarea>' +
+'<button onclick="addReply(' + post.id + ')">回复</button>' +
+'</div>' +
+'</div>' +
+'<div class="card-meta">' +
+'<div class="actions">' +
+'<button class="like-btn ' + (post.likedBy.includes(me?me.id:'guest')?'liked':'') + '" onclick="toggleLike(' + post.id + ')" aria-label="点赞">' +
+'<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>' +
+'<span class="count">' + post.likes + '</span></button>' +
+'<button class="small-btn" onclick="toggleReplyBox(' + post.id + ')">回复</button>' +
+'</div>' +
+'</div>';
+grid.appendChild(card);
+});
+}
+function toggleReplyBox(postId){
+const box=document.getElementById('replies-'+postId).querySelector('.reply-input');
+box.style.display = box.style.display==='flex'?'none':'flex';
+}
+function toggleLike(postId){
+const post=state.posts.find(p=>p.id===postId);
+if(!post) return;
+const uid=state.currentUserId||'guest';
+const idx=post.likedBy.indexOf(uid);
+if(idx>=0){ post.likedBy.splice(idx,1); post.likes--; } else { post.likedBy.push(uid); post.likes++; }
+save(); renderWall();
+}
+function toggleReplyLike(postId, replyId){
+const post=state.posts.find(p=>p.id===postId);
+if(!post) return;
+const r=post.replies.find(x=>x.id===replyId);
+if(!r) return;
+r.likedBy=r.likedBy||[];
+const uid=state.currentUserId||'guest';
+const idx=r.likedBy.indexOf(uid);
+if(idx>=0){ r.likedBy.splice(idx,1); r.likes--; } else { r.likedBy.push(uid); r.likes++; }
+save(); renderWall();
+}
+function addReply(postId){
+const post=state.posts.find(p=>p.id===postId);
+if(!post) return;
+const ta=document.getElementById('replyInput-'+postId);
+const content=ta.value.trim();
+if(!content){ alert('请输入回复内容'); return; }
+const me=state.currentUserId?getUser(state.currentUserId):{id:'guest',name:'访客',avatar:''};
+post.replies.push({
+id: Date.now().toString(),
+content,
+authorId: me.id,
+authorName: me.name,
+authorAvatar: me.avatar,
+time: Date.now(),
+likes:0,
+likedBy:[]
+});
+ta.value='';
+save(); renderWall();
+}
+function openPostModal(){
+document.getElementById('postOverlay').style.display='flex';
+document.getElementById('postContent').value='';
+document.getElementById('postAvatarFile').value='';
+document.getElementById('postAvatarPreview').src='';
+state.pendingAvatar='';
+const realMode=document.querySelector('input[name="postMode"]:checked').value==='real';
+document.getElementById('postAvatarGroup').style.display = realMode?'block':'none';
+}
+function closePostModal(){ document.getElementById('postOverlay').style.display='none'; }
+document.querySelectorAll('input[name="postMode"]').forEach(r=>{
+r.addEventListener('change',()=>{
+document.getElementById('postAvatarGroup').style.display = r.value==='real'?'block':'none';
+});
+});
+document.getElementById('postAvatarFile').addEventListener('change',function(e){
+const file=e.target.files[0]; if(!file) return;
+const reader=new FileReader();
+reader.onload=ev=>{
+document.getElementById('postAvatarPreview').src=ev.target.result;
+state.pendingAvatar=ev.target.result;
+};
+reader.readAsDataURL(file);
+});
+function submitPost(){
+const content=document.getElementById('postContent').value.trim();
+if(!content){ alert('请输入投稿内容'); return; }
+const anon=document.querySelector('input[name="postMode"]:checked').value==='anon';
+const me=state.currentUserId?getUser(state.currentUserId):{id:'guest',name:'访客',avatar:''};
+const post={
+id: Date.now().toString(),
+content,
+anonymous: anon,
+authorId: me.id,
+authorName: me.name,
+authorAvatar: (anon?'': (state.pendingAvatar||me.avatar||'')),
+time: Date.now(),
+likes:0, likedBy:[], replies:[]
+};
+state.posts.push(post);
+state.pendingAvatar='';
+save();
+closePostModal();
+showToast('投稿成功，审核后上墙');
+renderWall();
+}
+function showToast(msg){
+const t=document.getElementById('toast');
+t.textContent=msg;
+t.classList.add('show');
+setTimeout(()=>t.classList.remove('show'),2000);
+}
+function relativeTime(ts){
+const d=new Date(ts), now=Date.now(), diff=(now-d)/1000;
+if(diff<60) return '刚刚';
+if(diff<3600) return Math.floor(diff/60)+'分钟前';
+if(diff<86400) return Math.floor(diff/3600)+'小时前';
+return Math.floor(diff/86400)+'天前';
+}
+function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+let _profileDraft = null;
+function getMe(){ return state.currentUserId ? getUser(state.currentUserId) : {id:'guest',name:'访客',avatar:'',isAdmin:false,customId:'guest',gender:'男',prefs:['校园','古代','二次元','玄幻'],link:''}; }
+function renderProfile(){
+const me = getMe();
+_profileDraft = { name: me.name||'', customId: me.customId||me.id||'', link: me.link||'', gender: me.gender||'男', prefs: Array.isArray(me.prefs)? me.prefs.slice() : ['校园','古代','二次元','玄幻'] };
+const avatar = document.getElementById('profileAvatar');
+avatar.src = me.avatar || defaultAvatar(me.name || '访客');
+avatar.onerror = function(){ this.src = defaultAvatar((me.name||'访客')); };
+document.getElementById('profileNameInput').value = _profileDraft.name;
+document.getElementById('profileIdInput').value = _profileDraft.customId;
+document.getElementById('profileLinkDisplay').textContent = _profileDraft.link || '可添加小红书主页等外部链接';
+document.getElementById('profileLinkDisplay').style.color = _profileDraft.link ? '#c9d1e6' : '#7a8292';
+document.getElementById('profileGenderDisplay').textContent = _profileDraft.gender;
+renderPrefsDisplay();
+syncGenderChips();
+syncPrefChips();
+document.getElementById('friendList').innerHTML = state.friends.filter(f=>f.userId===me.id).map(f=>{
+  const fr=getUser(f.friendId);
+  const hasChat=!!state.chats[me.id + '_' + f.friendId] || !!state.chats[f.friendId + '_' + me.id];
+  return '<div class="friend-item"><div class="friend-info"><img class="avatar" src="' + (fr.avatar||defaultAvatar(fr.name)) + '" alt="avatar"><div><div class="name">' + escapeHtml(fr.name) + '</div><div class="meta">' + (hasChat?'有聊天记录':'暂无聊天') + '</div></div></div><button class="small-btn" onclick="openChat(\x27' + fr.id + '\x27)" style="color:#00d4ff">私聊</button></div>';
+}).join('') || '<div style="color:#94a3b8;padding:0.5rem 0">暂无好友</div>';
+const chatArea=document.getElementById('chatArea');
+chatArea.style.display = state.currentChatId ? 'flex' : 'none';
+if(state.currentChatId){
+  document.getElementById('chatHeader').textContent = '与 ' + getUser(state.currentChatId).name + ' 私聊';
+  renderChat();
+  renderChatFriendList();
+}
+}
+function renderPrefsDisplay(){
+  const el = document.getElementById('profilePrefsDisplay');
+  const prefs = (_profileDraft && _profileDraft.prefs) || [];
+  el.innerHTML = prefs.length ? prefs.map(p=>'<span class="pp-pref-tag">'+escapeHtml(p)+'</span>').join('') : '<span style="color:#7a8292">选择偏好</span>';
+}
+function syncGenderChips(){
+  const g = (_profileDraft && _profileDraft.gender) || '男';
+  document.querySelectorAll('#genderPicker .pp-chip').forEach(btn=>{ btn.classList.toggle('active', btn.dataset.gender===g); });
+}
+function syncPrefChips(){
+  const prefs = (_profileDraft && _profileDraft.prefs) || [];
+  document.querySelectorAll('#prefPicker .pp-chip').forEach(btn=>{ btn.classList.toggle('active', prefs.indexOf(btn.dataset.pref)!==-1); });
+}
+function toggleGenderPicker(){
+  const el=document.getElementById('genderPicker');
+  el.style.display = el.style.display==='none'?'flex':'none';
+}
+function selectGender(g){
+  if(!_profileDraft) return;
+  _profileDraft.gender=g;
+  document.getElementById('profileGenderDisplay').textContent=g;
+  syncGenderChips();
+  document.getElementById('genderPicker').style.display='none';
+}
+function togglePrefPicker(){
+  const el=document.getElementById('prefPicker');
+  el.style.display = el.style.display==='none'?'flex':'none';
+}
+function togglePref(p){
+  if(!_profileDraft) return;
+  const i=_profileDraft.prefs.indexOf(p);
+  if(i>=0) _profileDraft.prefs.splice(i,1); else _profileDraft.prefs.push(p);
+  renderPrefsDisplay(); syncPrefChips();
+}
+function editProfileLink(){
+  if(!_profileDraft) return;
+  const v = prompt('输入链接（如小红书主页）', _profileDraft.link||'');
+  if(v===null) return;
+  _profileDraft.link = v.trim();
+  document.getElementById('profileLinkDisplay').textContent = _profileDraft.link || '可添加小红书主页等外部链接';
+  document.getElementById('profileLinkDisplay').style.color = _profileDraft.link ? '#c9d1e6' : '#7a8292';
+}
+function cancelProfile(){
+  _profileDraft=null;
+  showView('wall');
+}
+function saveProfile(){
+  const me=getMe();
+  if(me.id==='guest'){ showToast('请先选择/登录用户再保存'); return; }
+  const name=document.getElementById('profileNameInput').value.trim();
+  const customId=document.getElementById('profileIdInput').value.trim();
+  if(name.length<2||name.length>20){ alert('昵称长度为2-20个字符'); return; }
+  if(!/^[A-Za-z0-9_]{4,16}$/.test(customId)){ alert('ID请使用字母、数字以及下划线，长度为4-16个字符'); return; }
+  const dup = state.users.find(u=>u.id!==me.id && u.customId===customId);
+  if(dup){ alert('ID已被占用'); return; }
+  const dupName = state.users.find(u=>u.id!==me.id && u.name===name);
+  if(dupName){ alert('昵称已被占用'); return; }
+  me.name=name;
+  me.customId=customId;
+  me.link=_profileDraft?_profileDraft.link:me.link;
+  me.gender=_profileDraft?_profileDraft.gender:me.gender;
+  me.prefs=_profileDraft?_profileDraft.prefs:me.prefs;
+  save();
+  showToast('已保存个人资料');
+  renderProfile();
+  updateNavAdmin();
+}
+
+function chooseUser(id){
+state.currentUserId = id;
+save();
+updateNavAdmin();
+showView('profile');
+}
+document.getElementById('profileAvatarFile').addEventListener('change',function(e){
+const file=e.target.files[0]; if(!file) return;
+if(!state.currentUserId){ alert('请先选择或登录用户'); return; }
+const reader=new FileReader();
+reader.onload=ev=>{
+const u=getUser(state.currentUserId);
+u.avatar=ev.target.result;
+save(); renderProfile();
+};
+reader.readAsDataURL(file);
+});
+function addFriend(){
+const name=document.getElementById('friendNameInput').value.trim();
+if(!name){ alert('请输入用户名'); return; }
+const me=getUser(state.currentUserId||'guest');
+if(me.id==='guest'){ alert('请先选择用户'); return; }
+const target=state.users.find(u=>u.name===name);
+if(!target){ alert('用户不存在'); return; }
+if(target.id===me.id){ alert('不能加自己为好友'); return; }
+const exists=state.friends.some(f=>f.userId===me.id && f.friendId===target.id);
+if(exists){ alert('已经是好友'); return; }
+state.friends.push({userId:me.id, friendId:target.id});
+save();
+document.getElementById('friendNameInput').value='';
+renderProfile();
+}
+function openChat(friendId){
+state.currentChatId=friendId;
+renderProfile();
+}
+function renderChatFriendList(){
+const me=getUser(state.currentUserId||'guest');
+const friends=state.friends.filter(f=>f.userId===me.id);
+const el=document.getElementById('chatFriendList');
+el.innerHTML=friends.map(f=>{
+const fr=getUser(f.friendId);
+const key=me.id + '_' + f.friendId;
+const rev=f.friendId + '_' + me.id;
+const msgs=(state.chats[key]||state.chats[rev]||[]);
+const last=msgs.length?msgs[msgs.length-1].content:'';
+return '<div class="friend-item" onclick="openChat(' + f.friendId + ')"><div class="friend-info"><img class="avatar" src="' + (fr.avatar||defaultAvatar(fr.name)) + '" alt="avatar"><div><div class="name">' + escapeHtml(fr.name) + '</div><div class="card-meta-top" style="color:#6b7280;font-size:0.75rem">' + escapeHtml(last) + '</div></div></div></div>';
+}).join('')||'<div style="color:#94a3b8">无好友</div>';
+}
+function renderChat(){
+const me=getUser(state.currentUserId||'guest');
+const fr=getUser(state.currentChatId);
+const key=me.id + '_' + fr.id;
+const rev=fr.id + '_' + me.id;
+const msgs=(state.chats[key]||state.chats[rev]||[]);
+const el=document.getElementById('chatMessages');
+el.innerHTML=msgs.map(m=>{
+const sender=getUser(m.authorId);
+const isMe=m.authorId===me.id;
+return '<div class="msg ' + (isMe?'me':'') + '"><img class="avatar" src="' + (sender.avatar||defaultAvatar(sender.name)) + '" alt="avatar" style="' + (isMe?'order:2':'order:1') + '"><div class="msg-bubble">' + escapeHtml(m.content) + '</div><div class="msg-time">' + relativeTime(m.time) + '</div></div>';
+}).join('');
+el.scrollTop=el.scrollHeight;
+}
+function sendChatMessage(){
+const ta=document.getElementById('chatInput');
+const content=ta.value.trim();
+if(!content) return;
+const me=getUser(state.currentUserId||'guest');
+const fr=getUser(state.currentChatId);
+const key=me.id + '_' + fr.id;
+if(!state.chats[key]) state.chats[key]=[];
+state.chats[key].push({authorId:me.id, content, time:Date.now()});
+ta.value='';
+save();
+renderChat();
+renderChatFriendList();
+}
+function adminLogin(){
+const p=document.getElementById('adminPass').value;
+if(p!=='admin'){ alert('密码错误'); return; }
+state.currentUserId='u1';
+save();
+updateNavAdmin();
+showView('adminPanel');
+}
+function renderAdminPanel(){
+const el=document.getElementById('adminList');
+el.innerHTML=state.posts.map(post=>{
+const author=getUser(post.authorId);
+return '<div class="admin-card">' +
+'<div class="post-meta">' + escapeHtml(author.name) + ' ' + (post.anonymous?'<span style="color:#00d4ff">[匿名]</span>':'') + ' · ' + relativeTime(post.time) + '</div>' +
+'<div class="card-content">' + escapeHtml(post.content) + '</div>' +
+'<div class="admin-actions">' +
+'<button class="btn-danger" onclick="deletePost(' + post.id + ')">删除投稿</button>' +
+'</div>' +
+'</div>';
+}).join('')||'<div style="color:#94a3b8">暂无投稿</div>';
+}
+function deletePost(id){
+if(!confirm('确定删除这条投稿吗？')) return;
+state.posts=state.posts.filter(p=>p.id!==id);
+save();
+renderAdminPanel();
+renderWall();
+}
+
+function openProfileEntry(){
+  const sel = document.getElementById('profileLoginSelect');
+  const users = (state.users||[]).filter(u=>!u.kicked);
+  sel.innerHTML = '<option value="">-- 请选择账号 --</option>' + users.map(u=>'<option value="'+u.id+'">'+escapeHtml(u.name)+(u.isAdmin?'（管理员）':'')+'</option>').join('');
+  document.getElementById('profileLoginName').value = '';
+  document.getElementById('profileLoginOverlay').style.display='flex';
+}
+function closeProfileLogin(){ document.getElementById('profileLoginOverlay').style.display='none'; }
+function confirmProfileLogin(){
+  const selId = document.getElementById('profileLoginSelect').value;
+  const newName = document.getElementById('profileLoginName').value.trim();
+  let uid = selId;
+  if(newName){
+    // create or reuse by name
+    let existing = state.users.find(u=>u.name===newName && !u.kicked);
+    if(existing){ uid = existing.id; }
+    else {
+      const id = 'u' + Date.now().toString(36);
+      const nu = {id, name:newName, avatar:'', isAdmin:false, banned:false, kicked:false, customId:id, gender:'男', prefs:['校园','古代','二次元','玄幻'], link:''};
+      state.users.push(nu);
+      uid = id;
+    }
+  }
+  if(!uid){ alert('请选择账号或输入新用户名'); return; }
+  state.currentUserId = uid;
+  save();
+  closeProfileLogin();
+  // open new page
+  location.href = 'profile.html';
+}
+updateNavAdmin();
+renderWall();
+</script>
+</body>
+</html>
