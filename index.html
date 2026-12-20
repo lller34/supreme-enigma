@@ -31,7 +31,8 @@ nav{position:sticky;top:0;z-index:60;backdrop-filter:blur(16px)saturate(180%);-w
 .site-title em{font-style:normal;color:#00d4ff}
 main{max-width:1200px;margin:0 auto;padding:1rem}
 .view{display:none}
-.view.active{display:block}
+.view.active{display:block;animation:viewIn .28s ease both}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .wall-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:1rem}
 .wall-title{font-size:1.25rem;font-weight:800;display:flex;align-items:center;gap:0.6rem}
 .wall-title .count{color:#00d4ff;font-variant-numeric:tabular-nums}
@@ -412,12 +413,13 @@ return `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' 
 const ANON_AVATAR = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='20' fill='%2316161e'/%3E%3Cpath d='M12 16a4 4 0 1 1 8 0 4 4 0 0 1-8 0zM8 30a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2z' stroke='%23666' stroke-width='2' fill='none'/%3E%3C/svg%3E`;
 function showView(id){
 try{
+var el=document.getElementById('view-'+id) || document.getElementById(id);
 document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
-var el=document.getElementById(id);
 if(el){ el.classList.add('active'); }
 if(id==='wall'){ renderWall(); }
 else if(id==='profile'){ renderProfile(); }
 updateNavAdmin();
+try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(e){}
 }catch(e){ console.error('showView error', e); }
 }
 function updateNavAdmin(){ /* 后台入口已独立为页面，不再显示于主页导航 */ }
