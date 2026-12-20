@@ -82,9 +82,9 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle
 
       <div class="pp-row">
         <div class="pp-label">ID</div>
-        <input id="profileIdInput" class="pp-input" type="text" maxlength="16" placeholder="user_xxxxx">
+        <input id="profileIdInput" class="pp-input" type="text" readonly placeholder="系统生成" style="opacity:0.7;cursor:not-allowed">
       </div>
-      <div class="pp-hint">请使用字母、数字以及下划线，长度为4-16个字符</div>
+      <div class="pp-hint">UID 为系统随机生成的 8 位纯数字，不可修改</div>
 
       <div class="pp-row pp-row-link" onclick="toggleGenderPicker()">
         <div class="pp-label">性别<span class="pp-sub">（仅自己可见）</span></div>
@@ -209,15 +209,11 @@ function saveProfile(){
   const me = getUser(state.currentUserId);
   if(me.id === 'guest'){ showToast('请先登录'); return; }
   const name = document.getElementById('profileNameInput').value.trim();
-  const customId = document.getElementById('profileIdInput').value.trim();
   if(name.length < 2 || name.length > 20){ showToast('昵称长度为2-20个字符'); return; }
-  if(!/^[A-Za-z0-9_]{4,16}$/.test(customId)){ showToast('ID请使用字母、数字以及下划线，长度为4-16个字符'); return; }
-  const dupId = state.users.find(function(u){ return u.id !== me.id && u.customId === customId; });
-  if(dupId){ showToast('ID已被占用'); return; }
   const dupName = state.users.find(function(u){ return u.id !== me.id && u.name === name; });
   if(dupName){ showToast('昵称已被占用'); return; }
   me.name = name;
-  me.customId = customId;
+  me.customId = me.id;
   me.gender = _draftGender;
   if(_draftAvatar) me.avatar = _draftAvatar;
   if(!save()){ showToast('保存失败：存储空间不足'); return; }
@@ -238,10 +234,20 @@ async function __syncNow(onApplied, force){
   if(!d){ if(!__cloudReady){ __cloudReady = true; if((state.users||[]).length || (state.posts||[]).length || (state.chats && Object.keys(state.chats).length)){ await __pushCloudNow(); } } return false; }
   if(!force && d.updatedAt && d.updatedAt === __lastCloudUpdated) return false;
   __lastCloudUpdated = d.updatedAt || 0;
+  var __prevUsers = state.users || [];
+  var __prevCur = state.currentUserId;
+  var __prevChat = state.currentChatId;
   state.users = d.users || state.users;
   state.posts = d.posts || state.posts;
   state.friends = d.friends || state.friends;
   state.chats = d.chats || state.chats;
+  if(__prevCur && !state.users.some(function(x){ return x.id === __prevCur; })){
+    var __oldU = __prevUsers.find(function(x){ return x.id === __prevCur; });
+    var __mU = __oldU ? state.users.find(function(x){ return x.username === __oldU.username || x.name === __oldU.name; }) : null;
+    state.currentUserId = __mU ? __mU.id : null;
+    if(!state.currentUserId){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){} if(location.pathname.indexOf('friends.html') !== -1 || location.pathname.indexOf('profile.html') !== -1){ location.href = 'index.html'; } }
+  }
+  if(__prevChat && !state.users.some(function(x){ return x.id === __prevChat; })){ state.currentChatId = null; }
   __cloudLock = true; try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){} __cloudLock = false;
   __cloudReady = true;
   if(typeof onApplied === 'function'){ try{ onApplied(); }catch(e){} }

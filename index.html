@@ -375,15 +375,15 @@ const STORAGE_KEY = 'jnsjxs_bq_v4';
 let state = {
 currentUserId: null,
 users: [
-{id:'u1',name:'管理员',avatar:'',isAdmin:true},
-{id:'u2',name:'张同学',avatar:'',isAdmin:false},
-{id:'u3',name:'李同学',avatar:'',isAdmin:false},
-{id:'u4',name:'王同学',avatar:'',isAdmin:false}
+{id:'88390183',name:'管理员',avatar:'',isAdmin:false},
+{id:'55130532',name:'张同学',avatar:'',isAdmin:false},
+{id:'18471448',name:'李同学',avatar:'',isAdmin:false},
+{id:'40834318',name:'王同学',avatar:'',isAdmin:false}
 ],
 posts: [
-{id:'p1',content:'图书馆三楼靠窗位置光线最好，推荐给需要安静复习的学弟学妹～',authorId:'u2',anonymous:false,time:Date.now()-2*3600*1000,likes:0,likedBy:[],replies:[]},
-{id:'p2',content:'食堂第二窗口新出的奶茶超级好喝，强烈安利！',authorId:'u3',anonymous:false,time:Date.now()-5*3600*1000,likes:0,likedBy:[],replies:[]},
-{id:'p3',content:'丢了一把黑色钥匙串，钥匙扣是个小企鹅，捡到的好心人请联系我，有酬谢！',authorId:'u4',anonymous:true,time:Date.now()-86400*1000,likes:0,likedBy:[],replies:[]}
+{id:'p1',content:'图书馆三楼靠窗位置光线最好，推荐给需要安静复习的学弟学妹～',authorId:'55130532',anonymous:false,time:Date.now()-2*3600*1000,likes:0,likedBy:[],replies:[]},
+{id:'p2',content:'食堂第二窗口新出的奶茶超级好喝，强烈安利！',authorId:'18471448',anonymous:false,time:Date.now()-5*3600*1000,likes:0,likedBy:[],replies:[]},
+{id:'p3',content:'丢了一把黑色钥匙串，钥匙扣是个小企鹅，捡到的好心人请联系我，有酬谢！',authorId:'40834318',anonymous:true,time:Date.now()-86400*1000,likes:0,likedBy:[],replies:[]}
 ],
 friends: [],
 chats: {},
@@ -804,7 +804,7 @@ function doRegister(){
   if(!pwd || pwd.length<4){ loginErr('密码至少4位'); return; }
   var exists=state.users.some(function(x){ return x.username===acc || x.name===acc; });
   if(exists){ loginErr('该账号已被注册，请直接登录'); return; }
-  var id='u'+Date.now().toString(36);
+  var id; do{ id=String(Math.floor(10000000+Math.random()*90000000)); }while(state.users.some(function(x){ return x.id===id; }));
   var nu={id:id, name:acc, username:acc, password:pwd, avatar:'', isAdmin:false, banned:false, kicked:false, customId:id, gender:'男', prefs:[], link:''};
   state.users.push(nu);
   state.currentUserId=id;
@@ -826,10 +826,20 @@ async function __syncNow(onApplied, force){
   if(!d){ if(!__cloudReady){ __cloudReady = true; if((state.users||[]).length || (state.posts||[]).length || (state.chats && Object.keys(state.chats).length)){ await __pushCloudNow(); } } return false; }
   if(!force && d.updatedAt && d.updatedAt === __lastCloudUpdated) return false;
   __lastCloudUpdated = d.updatedAt || 0;
+  var __prevUsers = state.users || [];
+  var __prevCur = state.currentUserId;
+  var __prevChat = state.currentChatId;
   state.users = d.users || state.users;
   state.posts = d.posts || state.posts;
   state.friends = d.friends || state.friends;
   state.chats = d.chats || state.chats;
+  if(__prevCur && !state.users.some(function(x){ return x.id === __prevCur; })){
+    var __oldU = __prevUsers.find(function(x){ return x.id === __prevCur; });
+    var __mU = __oldU ? state.users.find(function(x){ return x.username === __oldU.username || x.name === __oldU.name; }) : null;
+    state.currentUserId = __mU ? __mU.id : null;
+    if(!state.currentUserId){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){} if(location.pathname.indexOf('friends.html') !== -1 || location.pathname.indexOf('profile.html') !== -1){ location.href = 'index.html'; } }
+  }
+  if(__prevChat && !state.users.some(function(x){ return x.id === __prevChat; })){ state.currentChatId = null; }
   __cloudLock = true; try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){} __cloudLock = false;
   __cloudReady = true;
   if(typeof onApplied === 'function'){ try{ onApplied(); }catch(e){} }

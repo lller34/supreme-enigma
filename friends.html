@@ -34,6 +34,7 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle
 .fi-avatar{width:50px;height:50px;border-radius:50%;object-fit:cover;background:#1a1a22;border:1px solid rgba(255,255,255,0.12);flex-shrink:0}
 .fi-main{flex:1;min-width:0}
 .fi-name{display:flex;align-items:center;gap:0.45rem;font-weight:700;color:#fff;font-size:0.98rem}
+.adm-badge{font-size:0.62rem;font-weight:700;padding:0.08rem 0.38rem;border-radius:999px;background:rgba(77,163,255,0.16);color:#4da3ff;border:1px solid rgba(77,163,255,0.35)}
 .fi-preview{font-size:0.8rem;color:#8b93a3;margin-top:0.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fi-time{font-size:0.7rem;color:#6b7280;flex-shrink:0}
 .empty{text-align:center;color:#94a3b8;padding:2.5rem 1rem;font-size:0.9rem;line-height:1.7}
@@ -176,7 +177,7 @@ function renderFriends(){
     const time = last ? relTime(last.time) : '';
     return '<div class="friend-item" onclick="openChat(\'' + u.id + '\')">' +
       '<img class="fi-avatar" src="' + avatarOf(u) + '" alt="">' +
-      '<div class="fi-main"><div class="fi-name">' + escapeHtml(u.name) + '</div><div class="fi-preview">' + preview + '</div></div>' +
+      '<div class="fi-main"><div class="fi-name">' + escapeHtml(u.name) + (u.isAdmin ? '<span class="adm-badge">管理员</span>' : '') + '</div><div class="fi-preview">' + preview + '</div></div>' +
       '<div class="fi-time">' + time + '</div></div>';
   }).join('');
 }
@@ -237,10 +238,20 @@ async function __syncNow(onApplied, force){
   if(!d){ if(!__cloudReady){ __cloudReady = true; if((state.users||[]).length || (state.posts||[]).length || (state.chats && Object.keys(state.chats).length)){ await __pushCloudNow(); } } return false; }
   if(!force && d.updatedAt && d.updatedAt === __lastCloudUpdated) return false;
   __lastCloudUpdated = d.updatedAt || 0;
+  var __prevUsers = state.users || [];
+  var __prevCur = state.currentUserId;
+  var __prevChat = state.currentChatId;
   state.users = d.users || state.users;
   state.posts = d.posts || state.posts;
   state.friends = d.friends || state.friends;
   state.chats = d.chats || state.chats;
+  if(__prevCur && !state.users.some(function(x){ return x.id === __prevCur; })){
+    var __oldU = __prevUsers.find(function(x){ return x.id === __prevCur; });
+    var __mU = __oldU ? state.users.find(function(x){ return x.username === __oldU.username || x.name === __oldU.name; }) : null;
+    state.currentUserId = __mU ? __mU.id : null;
+    if(!state.currentUserId){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){} if(location.pathname.indexOf('friends.html') !== -1 || location.pathname.indexOf('profile.html') !== -1){ location.href = 'index.html'; } }
+  }
+  if(__prevChat && !state.users.some(function(x){ return x.id === __prevChat; })){ state.currentChatId = null; }
   __cloudLock = true; try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){} __cloudLock = false;
   __cloudReady = true;
   if(typeof onApplied === 'function'){ try{ onApplied(); }catch(e){} }

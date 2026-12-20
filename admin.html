@@ -90,7 +90,7 @@ function load(){
     if(!state.friends) state.friends = [];
     if(!state.chats) state.chats = {};
     state.users.forEach(function(u){
-      if(u.isAdmin === undefined) u.isAdmin = (u.id === 'u1');
+      if(u.isAdmin === undefined) u.isAdmin = false;
       if(u.banned === undefined) u.banned = false;
       if(u.kicked === undefined) u.kicked = false;
       if(u.username === undefined) u.username = u.name;
@@ -102,7 +102,8 @@ function load(){
 load();
 
 try{
-  if(state.currentUserId !== 'u1' || sessionStorage.getItem('jnsjxs_admin_ok') !== '1'){ location.href = 'admin-login.html'; }
+  var __me = state.users.find(function(x){ return x.id === state.currentUserId; });
+  if(!__me || !__me.isAdmin){ location.href = 'admin-login.html'; }
 }catch(e){ location.href = 'admin-login.html'; }
 
 function getUser(id){ return state.users.find(function(x){ return x.id === id; }) || {id:'guest', name:'访客', avatar:''}; }
@@ -224,10 +225,20 @@ async function __syncNow(onApplied, force){
   if(!d){ if(!__cloudReady){ __cloudReady = true; if((state.users||[]).length || (state.posts||[]).length || (state.chats && Object.keys(state.chats).length)){ await __pushCloudNow(); } } return false; }
   if(!force && d.updatedAt && d.updatedAt === __lastCloudUpdated) return false;
   __lastCloudUpdated = d.updatedAt || 0;
+  var __prevUsers = state.users || [];
+  var __prevCur = state.currentUserId;
+  var __prevChat = state.currentChatId;
   state.users = d.users || state.users;
   state.posts = d.posts || state.posts;
   state.friends = d.friends || state.friends;
   state.chats = d.chats || state.chats;
+  if(__prevCur && !state.users.some(function(x){ return x.id === __prevCur; })){
+    var __oldU = __prevUsers.find(function(x){ return x.id === __prevCur; });
+    var __mU = __oldU ? state.users.find(function(x){ return x.username === __oldU.username || x.name === __oldU.name; }) : null;
+    state.currentUserId = __mU ? __mU.id : null;
+    if(!state.currentUserId){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){} if(location.pathname.indexOf('friends.html') !== -1 || location.pathname.indexOf('profile.html') !== -1){ location.href = 'index.html'; } }
+  }
+  if(__prevChat && !state.users.some(function(x){ return x.id === __prevChat; })){ state.currentChatId = null; }
   __cloudLock = true; try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){} __cloudLock = false;
   __cloudReady = true;
   if(typeof onApplied === 'function'){ try{ onApplied(); }catch(e){} }
@@ -235,7 +246,7 @@ async function __syncNow(onApplied, force){
 }
 (function(){ var __origSave = save; save = function(){ var r = __origSave(); __scheduleCloudPush(); return r; }; })();
 
-function __adminRerender(){ var u=document.getElementById('tab-users'); if(u && u.style.display !== 'none'){ renderUsers(); } else { renderPosts(); } }
+function __adminRerender(){ var __me2=getUser(state.currentUserId); if(!__me2 || !__me2.isAdmin){ location.href='admin-login.html'; return; } var u=document.getElementById('tab-users'); if(u && u.style.display !== 'none'){ renderUsers(); } else { renderPosts(); } }
 __syncNow(function(){ __adminRerender(); }, true);
 window.addEventListener('focus', function(){ __syncNow(function(){ __adminRerender(); }); });
 
