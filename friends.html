@@ -167,7 +167,7 @@ function renderFriends(){
   const kw = (document.getElementById('friendSearch').value || '').trim().toLowerCase();
   const list = state.users.filter(function(u){ return u.id !== me && !u.kicked; }).filter(function(u){
     return !kw || (u.name || '').toLowerCase().indexOf(kw) !== -1 || (u.username || '').toLowerCase().indexOf(kw) !== -1;
-  });
+  }).sort(function(a,b){ return (b.isAdmin ? 1 : 0) - (a.isAdmin ? 1 : 0); });
   const el = document.getElementById('friendList');
   document.getElementById('friendCount').textContent = state.users.filter(function(u){ return u.id !== me && !u.kicked; }).length;
   if(!list.length){ el.innerHTML = '<div class="empty">还没有好友<br>快去表白墙认识新朋友吧～</div>'; return; }
