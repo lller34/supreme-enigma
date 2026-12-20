@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>好友 - 济南市技师学院表白墙</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;background:#09090e;color:#e8eaf2;min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 20% 20%,rgba(0,212,255,0.08) 0%,transparent 42%),radial-gradient(circle at 80% 80%,rgba(124,58,237,0.06) 0%,transparent 42%),linear-gradient(180deg,#0f0f16 0%,#09090e 100%);pointer-events:none;z-index:-1}
+.fq-top{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:0.8rem 1.1rem;background:rgba(15,15,22,0.82);backdrop-filter:blur(16px) saturate(180%);-webkit-backdrop-filter:blur(16px) saturate(180%);border-bottom:1px solid rgba(255,255,255,0.06)}
+.fq-brand{display:flex;align-items:center;gap:0.5rem;font-weight:800;letter-spacing:0.04em;color:#fff;text-decoration:none;font-size:1.05rem}
+.fq-brand .dot{width:8px;height:8px;border-radius:50%;background:#00d4ff;box-shadow:0 0 10px #00d4ff}
+.me{display:flex;align-items:center;gap:0.6rem;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:999px;padding:0.28rem 0.75rem 0.28rem 0.3rem;cursor:pointer;color:#e8eaf2;transition:.2s}
+.me:hover{border-color:rgba(0,212,255,0.5);background:rgba(0,212,255,0.08)}
+.me-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#1a1a22;border:1px solid rgba(255,255,255,0.15)}
+.me-text{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
+.me-text span{font-weight:700;font-size:0.88rem;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me-text small{font-size:0.65rem;color:#7dd3fc}
+.fq-main{max-width:720px;margin:0 auto;padding:1rem 0.9rem 3rem}
+.fq-head{display:flex;align-items:baseline;gap:0.6rem;margin:0.4rem 0.15rem 0.9rem}
+.fq-head h1{font-size:1.5rem;font-weight:800;color:#fff}
+.fq-head .cnt{font-size:0.85rem;color:#00d4ff;font-weight:700}
+.fq-head .wall-link{margin-left:auto;font-size:0.82rem;color:#94a3b8;text-decoration:none}
+.fq-head .wall-link:hover{color:#fff}
+.search-wrap{position:relative;margin-bottom:0.9rem}
+.search-wrap input{width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:0.72rem 0.95rem 0.72rem 2.2rem;color:#e8eaf2;font:inherit;outline:none;transition:.2s}
+.search-wrap input:focus{border-color:#00d4ff}
+.search-wrap::before{content:"🔍";position:absolute;left:0.8rem;top:50%;transform:translateY(-50%);font-size:0.85rem;opacity:0.5}
+.friend-list{display:flex;flex-direction:column;gap:0.55rem}
+.friend-item{display:flex;align-items:center;gap:0.85rem;padding:0.7rem 0.8rem;border-radius:16px;background:rgba(255,255,255,0.035);border:1px solid rgba(255,255,255,0.06);cursor:pointer;transition:.2s}
+.friend-item:hover{background:rgba(0,212,255,0.07);border-color:rgba(0,212,255,0.25);transform:translateY(-1px)}
+.fi-avatar{width:50px;height:50px;border-radius:50%;object-fit:cover;background:#1a1a22;border:1px solid rgba(255,255,255,0.12);flex-shrink:0}
+.fi-main{flex:1;min-width:0}
+.fi-name{display:flex;align-items:center;gap:0.45rem;font-weight:700;color:#fff;font-size:0.98rem}
+.fi-preview{font-size:0.8rem;color:#8b93a3;margin-top:0.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fi-time{font-size:0.7rem;color:#6b7280;flex-shrink:0}
+.empty{text-align:center;color:#94a3b8;padding:2.5rem 1rem;font-size:0.9rem;line-height:1.7}
+/* chat view */
+.chat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.6rem;padding:0 0.2rem}
+.back-btn{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#c9d1e6;border-radius:10px;padding:0.45rem 0.9rem;font-weight:700;cursor:pointer;font-size:0.85rem}
+.back-btn:hover{border-color:#00d4ff;color:#fff}
+.chat-peer{display:flex;align-items:center;gap:0.5rem;font-weight:700;color:#fff}
+.chat-peer img{width:32px;height:32px;border-radius:50%;object-fit:cover}
+.chat-messages{height:58vh;overflow-y:auto;padding:1rem;border-radius:16px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.06);display:flex;flex-direction:column;gap:0.7rem}
+.chat-empty{margin:auto;color:#6b7280;font-size:0.85rem;text-align:center}
+.msg{display:flex;align-items:flex-end;gap:0.5rem;max-width:80%}
+.msg.mine{align-self:flex-end;flex-direction:row-reverse}
+.msg img{width:30px;height:30px;border-radius:50%;object-fit:cover;flex-shrink:0}
+.bubble{padding:0.55rem 0.8rem;border-radius:14px;background:#1a1a24;color:#e8eaf2;font-size:0.93rem;line-height:1.45;word-break:break-word}
+.msg.mine .bubble{background:linear-gradient(135deg,#00a6d6,#6d3be0);color:#fff}
+.mtime{font-size:0.62rem;color:#6b7280;margin-top:2px;display:block}
+.chat-input-row{display:flex;gap:0.55rem;margin-top:0.8rem}
+.chat-input-row input{flex:1;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:0.75rem 0.9rem;color:#e8eaf2;font:inherit;outline:none}
+.chat-input-row input:focus{border-color:#00d4ff}
+.chat-input-row button{background:linear-gradient(135deg,#00d4ff,#7c3aed);color:#fff;border:none;border-radius:12px;padding:0 1.15rem;font-weight:700;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:1.2rem;transform:translate(-50%,110px);background:rgba(15,15,22,0.95);color:#fff;padding:0.75rem 1.2rem;border-radius:12px;border:1px solid rgba(255,255,255,0.1);font-size:0.88rem;font-weight:600;opacity:0;pointer-events:none;transition:.3s;z-index:100}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:480px){.me-text span{max-width:70px}.fq-brand{font-size:0.92rem}.chat-messages{height:52vh}}
+</style>
+</head>
+<body>
+
+<div class="fq-top">
+  <a class="fq-brand" href="index.html"><span class="dot"></span> 济南市技师学院表白墙</a>
+  <button class="me" onclick="location.href='profile.html'" title="点击头像进入个人中心">
+    <img class="me-avatar" id="myAvatar" src="" alt="我的头像">
+    <div class="me-text"><span id="myName">我</span><small>个人中心 ›</small></div>
+  </button>
+</div>
+
+<main class="fq-main">
+  <section id="listView">
+    <div class="fq-head">
+      <h1>好友</h1><span class="cnt" id="friendCount">0</span>
+      <a class="wall-link" href="index.html">返回表白墙 ›</a>
+    </div>
+    <div class="search-wrap"><input id="friendSearch" type="text" placeholder="搜索好友" oninput="renderFriends()"></div>
+    <div class="friend-list" id="friendList"></div>
+  </section>
+
+  <section id="chatView" style="display:none">
+    <div class="chat-top">
+      <button class="back-btn" onclick="closeChat()">‹ 返回</button>
+      <div class="chat-peer"><img id="peerAvatar" src="" alt=""><span id="peerName"></span></div>
+      <div style="width:64px"></div>
+    </div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-input-row">
+      <input id="chatInput" type="text" placeholder="发消息..." onkeydown="if(event.key==='Enter'){sendMessage()}">
+      <button onclick="sendMessage()">发送</button>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'jnsjxs_bq_v4';
+let state = { currentUserId: null, users: [], posts: [], friends: [], chats: {}, currentChatId: null };
+
+function load(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){ const s = JSON.parse(raw); if(s && typeof s === 'object') state = s; }
+  }catch(e){ console.warn('load failed', e); }
+  state.users = state.users || [];
+  state.posts = state.posts || [];
+  state.friends = state.friends || [];
+  state.chats = state.chats || {};
+  state.users.forEach(function(u){
+    if(u.username === undefined) u.username = u.name;
+    if(u.password === undefined) u.password = '123456';
+    if(u.avatar === undefined) u.avatar = '';
+    if(u.kicked === undefined) u.kicked = false;
+  });
+}
+function save(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); return true; }catch(e){ console.warn(e); return false; } }
+load();
+if(!state.currentUserId){ location.href = 'index.html'; }
+
+function getUser(id){ return state.users.find(function(u){ return u.id === id; }) || {id:'guest', name:'访客', avatar:''}; }
+function escapeHtml(s){ const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function defaultAvatar(name){
+  const n = String(name || '访客');
+  let h = 0; for(let i = 0; i < n.length; i++) h += n.charCodeAt(i);
+  const colors = ['#00d4ff','#7c3aed','#ff4d6d','#22c55e','#f59e0b'];
+  const ch = n.charAt(0).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><rect width="80" height="80" rx="40" fill="' + colors[h % colors.length] + '"/><text x="40" y="51" font-family="sans-serif" font-size="30" fill="#ffffff" text-anchor="middle" font-weight="700">' + ch + '</text></svg>';
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+function avatarOf(u){ return (u && u.avatar) ? u.avatar : defaultAvatar(u ? u.name : '访客'); }
+function relTime(ts){
+  const diff = (Date.now() - ts) / 1000;
+  if(diff < 60) return '刚刚';
+  if(diff < 3600) return Math.floor(diff / 60) + '分钟前';
+  if(diff < 86400) return Math.floor(diff / 3600) + '小时前';
+  return Math.floor(diff / 86400) + '天前';
+}
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 1800);
+}
+function chatKey(a, b){ return [a, b].sort().join('_'); }
+function getMsgs(otherId){
+  const me = state.currentUserId;
+  const k1 = chatKey(me, otherId), k2 = me + '_' + otherId, k3 = otherId + '_' + me;
+  if(state.chats[k1]) return state.chats[k1];
+  if(state.chats[k2]) return state.chats[k2];
+  if(state.chats[k3]) return state.chats[k3];
+  return [];
+}
+function lastMsgOf(otherId){
+  const arr = getMsgs(otherId);
+  return arr.length ? arr[arr.length - 1] : null;
+}
+
+function renderMe(){
+  const me = getUser(state.currentUserId);
+  document.getElementById('myAvatar').src = avatarOf(me);
+  document.getElementById('myName').textContent = me.name || '我';
+}
+function renderFriends(){
+  const me = state.currentUserId;
+  const kw = (document.getElementById('friendSearch').value || '').trim().toLowerCase();
+  const list = state.users.filter(function(u){ return u.id !== me && !u.kicked; }).filter(function(u){
+    return !kw || (u.name || '').toLowerCase().indexOf(kw) !== -1 || (u.username || '').toLowerCase().indexOf(kw) !== -1;
+  });
+  const el = document.getElementById('friendList');
+  document.getElementById('friendCount').textContent = state.users.filter(function(u){ return u.id !== me && !u.kicked; }).length;
+  if(!list.length){ el.innerHTML = '<div class="empty">还没有好友<br>快去表白墙认识新朋友吧～</div>'; return; }
+  el.innerHTML = list.map(function(u){
+    const last = lastMsgOf(u.id);
+    const preview = last ? ((last.authorId === me ? '我：' : '') + escapeHtml(last.content)) : '点击头像或这里，开始聊天吧';
+    const time = last ? relTime(last.time) : '';
+    return '<div class="friend-item" onclick="openChat(\'' + u.id + '\')">' +
+      '<img class="fi-avatar" src="' + avatarOf(u) + '" alt="">' +
+      '<div class="fi-main"><div class="fi-name">' + escapeHtml(u.name) + '</div><div class="fi-preview">' + preview + '</div></div>' +
+      '<div class="fi-time">' + time + '</div></div>';
+  }).join('');
+}
+function openChat(id){
+  state.currentChatId = id;
+  const fr = getUser(id);
+  document.getElementById('listView').style.display = 'none';
+  document.getElementById('chatView').style.display = 'block';
+  document.getElementById('peerAvatar').src = avatarOf(fr);
+  document.getElementById('peerName').textContent = fr.name;
+  renderMessages();
+  try{ document.getElementById('chatInput').focus(); }catch(e){}
+}
+function closeChat(){
+  state.currentChatId = null;
+  document.getElementById('chatView').style.display = 'none';
+  document.getElementById('listView').style.display = 'block';
+  renderFriends();
+}
+function renderMessages(){
+  const me = getUser(state.currentUserId);
+  const fr = getUser(state.currentChatId);
+  const msgs = getMsgs(state.currentChatId);
+  const el = document.getElementById('chatMessages');
+  if(!msgs.length){ el.innerHTML = '<div class="chat-empty">还没有聊天记录，和 ' + escapeHtml(fr.name) + ' 打个招呼吧</div>'; return; }
+  el.innerHTML = msgs.map(function(m){
+    const mine = m.authorId === me.id;
+    const sender = getUser(m.authorId);
+    return '<div class="msg ' + (mine ? 'mine' : '') + '"><img src="' + avatarOf(sender) + '" alt="">' +
+      '<div><div class="bubble">' + escapeHtml(m.content) + '</div><span class="mtime">' + relTime(m.time) + '</span></div></div>';
+  }).join('');
+  el.scrollTop = el.scrollHeight;
+}
+function sendMessage(){
+  const input = document.getElementById('chatInput');
+  const content = input.value.trim();
+  if(!content || !state.currentChatId) return;
+  const key = chatKey(state.currentUserId, state.currentChatId);
+  if(!state.chats[key]) state.chats[key] = [];
+  state.chats[key].push({ authorId: state.currentUserId, content: content, time: Date.now() });
+  input.value = '';
+  if(!save()){ showToast('保存失败'); return; }
+  renderMessages();
+}
+function renderAll(){ renderMe(); if(state.currentChatId) renderMessages(); else renderFriends(); }
+renderAll();
+window.addEventListener('pageshow', function(e){ if(e.persisted){ load(); if(!state.currentUserId) location.reload(); else renderAll(); } });
+window.addEventListener('storage', function(e){ if(e.key === STORAGE_KEY){ load(); renderAll(); } });
+</script>
+</body>
+</html>

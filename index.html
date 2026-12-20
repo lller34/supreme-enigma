@@ -310,25 +310,23 @@ footer{padding:1.8rem 1rem 2.2rem}}
 
 <!-- 个人中心登录弹窗 -->
 <div class="overlay" id="profileLoginOverlay" onclick="closeProfileLogin()">
-  <div class="modal" onclick="event.stopPropagation()" style="max-width:420px">
+  <div class="modal" onclick="event.stopPropagation()" style="max-width:400px">
     <button class="close" onclick="closeProfileLogin()">×</button>
-    <h2>登录个人中心</h2>
+    <h2 style="justify-content:center">登录</h2>
     <div class="form-group">
-      <label>选择已有账号</label>
-      <select id="profileLoginSelect" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:0.8rem;color:#e8eaf2;font:inherit">
-      </select>
+      <label>账号</label>
+      <input id="loginAccount" type="text" placeholder="请输入账号" autocomplete="username" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:0.8rem;color:#e8eaf2;font:inherit">
     </div>
-    <div style="text-align:center;color:#6f7785;font-size:0.85rem;margin:0.5rem 0">或</div>
     <div class="form-group">
-      <label>新用户名（自动创建）</label>
-      <input id="profileLoginName" type="text" placeholder="输入昵称" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:0.8rem;color:#e8eaf2;font:inherit">
+      <label>密码</label>
+      <input id="loginPassword" type="password" placeholder="请输入密码" autocomplete="current-password" onkeydown="if(event.key==='Enter'){doLogin()}" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:0.8rem;color:#e8eaf2;font:inherit">
     </div>
-    <div class="form-actions">
-      <button class="btn-cancel" onclick="closeProfileLogin()">取消</button>
-      <button class="btn-submit" onclick="confirmProfileLogin()">登录并进入</button>
-    </div>
+    <div id="loginError" style="color:#ff4d6d;font-size:0.85rem;min-height:1.2em;margin-bottom:0.4rem"></div>
+    <button class="btn-submit" style="width:100%;padding:0.85rem;border-radius:10px" onclick="doLogin()">登录</button>
+    <div style="text-align:center;margin-top:1rem;color:#94a3b8;font-size:0.9rem">还没有账号？<a href="#" onclick="doRegister();return false;" style="color:#00d4ff;font-weight:700;text-decoration:none">注册</a></div>
   </div>
-</div><div class="overlay" id="postOverlay" onclick="closePostModal()">
+</div>
+<div class="overlay" id="postOverlay" onclick="closePostModal()">
 <div class="modal" onclick="event.stopPropagation()">
 <button class="close" onclick="closePostModal()">×</button>
 <h2>匿名投稿</h2>
@@ -744,35 +742,52 @@ save();
 renderChat();
 renderChatFriendList();
 }
+function ensureAccounts(){
+  (state.users||[]).forEach(function(u){
+    if(!u.username) u.username = u.name;
+    if(!u.password) u.password = '123456';
+  });
+}
+function loginErr(msg){ var e=document.getElementById('loginError'); if(e) e.textContent=msg||''; }
 function openProfileEntry(){
-  const sel = document.getElementById('profileLoginSelect');
-  const users = (state.users||[]).filter(u=>!u.kicked);
-  sel.innerHTML = '<option value="">-- 请选择账号 --</option>' + users.map(u=>'<option value="'+u.id+'">'+escapeHtml(u.name)+(u.isAdmin?'（管理员）':'')+'</option>').join('');
-  document.getElementById('profileLoginName').value = '';
+  if(state.currentUserId){ location.href='friends.html'; return; }
+  ensureAccounts();
+  document.getElementById('loginAccount').value='';
+  document.getElementById('loginPassword').value='';
+  loginErr('');
   document.getElementById('profileLoginOverlay').style.display='flex';
+  setTimeout(function(){ try{ document.getElementById('loginAccount').focus(); }catch(e){} }, 50);
 }
 function closeProfileLogin(){ document.getElementById('profileLoginOverlay').style.display='none'; }
-function confirmProfileLogin(){
-  const selId = document.getElementById('profileLoginSelect').value;
-  const newName = document.getElementById('profileLoginName').value.trim();
-  let uid = selId;
-  if(newName){
-    // create or reuse by name
-    let existing = state.users.find(u=>u.name===newName && !u.kicked);
-    if(existing){ uid = existing.id; }
-    else {
-      const id = 'u' + Date.now().toString(36);
-      const nu = {id, name:newName, avatar:'', isAdmin:false, banned:false, kicked:false, customId:id, gender:'男', prefs:['校园','古代','二次元','玄幻'], link:''};
-      state.users.push(nu);
-      uid = id;
-    }
-  }
-  if(!uid){ alert('请选择账号或输入新用户名'); return; }
-  state.currentUserId = uid;
+function doLogin(){
+  ensureAccounts();
+  var acc=document.getElementById('loginAccount').value.trim();
+  var pwd=document.getElementById('loginPassword').value;
+  if(!acc){ loginErr('请输入账号'); return; }
+  if(!pwd){ loginErr('请输入密码'); return; }
+  var u=state.users.find(function(x){ return !x.kicked && (x.username===acc || x.name===acc) && x.password===pwd; });
+  if(!u){ loginErr('账号或密码错误'); return; }
+  if(u.banned){ loginErr('该账号已被拉黑'); return; }
+  state.currentUserId=u.id;
   save();
   closeProfileLogin();
-  // open new page
-  location.href = 'profile.html';
+  location.href='friends.html';
+}
+function doRegister(){
+  ensureAccounts();
+  var acc=document.getElementById('loginAccount').value.trim();
+  var pwd=document.getElementById('loginPassword').value;
+  if(!acc || acc.length<2 || acc.length>20){ loginErr('账号长度需为2-20个字符'); return; }
+  if(!pwd || pwd.length<4){ loginErr('密码至少4位'); return; }
+  var exists=state.users.some(function(x){ return x.username===acc || x.name===acc; });
+  if(exists){ loginErr('该账号已被注册，请直接登录'); return; }
+  var id='u'+Date.now().toString(36);
+  var nu={id:id, name:acc, username:acc, password:pwd, avatar:'', isAdmin:false, banned:false, kicked:false, customId:id, gender:'男', prefs:[], link:''};
+  state.users.push(nu);
+  state.currentUserId=id;
+  save();
+  closeProfileLogin();
+  location.href='friends.html';
 }
 updateNavAdmin();
 renderWall();
