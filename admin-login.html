@@ -105,6 +105,7 @@
     if(p !== 'admin'){ showToast('密码错误'); return; }
     state.currentUserId = 'u1';
     save();
+    try{ sessionStorage.setItem('jnsjxs_admin_ok','1'); }catch(e){}
     location.href = 'admin.html';
   }
 </script>

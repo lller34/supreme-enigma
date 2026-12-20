@@ -183,7 +183,6 @@ footer{padding:1.8rem 1rem 2.2rem}}
 <a href="#" onclick="openPostModal()">发布投稿</a>
 <a href="#" onclick="showView('about')">关于我们</a>
 <a href="#" onclick="openProfileEntry()">个人中心</a>
-<a href="admin-login.html" id="navAdmin">后台登录</a>
 </div>
 </div>
 </nav>
@@ -303,26 +302,6 @@ footer{padding:1.8rem 1rem 2.2rem}}
   </div>
 </div>
 </section>
-<section id="view-adminLogin" class="view">
-<div class="profile-card" style="max-width:400px;margin:0 auto">
-<div class="section-title" style="justify-content:center">后台登录</div>
-<div class="form-group">
-<label>管理密码</label>
-<input type="password" id="adminPass" value="admin" style="width:100%;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:0.8rem;color:#e8eaf2">
-</div>
-<div class="form-actions" style="margin-top:1rem">
-<button class="btn-outline" onclick="showView('wall')">取消</button>
-<button class="btn-primary" onclick="adminLogin()">登录后台</button>
-</div>
-</div>
-</section>
-<section id="view-adminPanel" class="view">
-<div class="wall-header">
-<div class="wall-title">后台监管</div>
-<button class="btn-outline" onclick="showView('wall')">返回首页</button>
-</div>
-<div id="adminList"></div>
-</section>
 </main>
 <div class="fab">
 <button class="btn-primary" onclick="openPostModal()">+ 发布投稿</button>
@@ -438,22 +417,10 @@ var el=document.getElementById(id);
 if(el){ el.classList.add('active'); }
 if(id==='wall'){ renderWall(); }
 else if(id==='profile'){ renderProfile(); }
-else if(id==='adminPanel'){ renderAdminPanel(); }
 updateNavAdmin();
 }catch(e){ console.error('showView error', e); }
 }
-function updateNavAdmin(){
-const btn=document.getElementById('navAdmin');
-if(!btn) return;
-if(state.currentUserId){
-const u=getUser(state.currentUserId);
-btn.textContent = u.isAdmin ? '后台管理' : '后台登录';
-btn.onclick = u.isAdmin ? ()=>showView('adminPanel') : ()=>showView('adminLogin');
-}else{
-btn.textContent='后台登录';
-btn.onclick=()=>showView('adminLogin');
-}
-}
+function updateNavAdmin(){ /* 后台入口已独立为页面，不再显示于主页导航 */ }
 function renderWall(){
 const grid=document.getElementById('wallGrid');
 const count=document.getElementById('postCount');
@@ -775,35 +742,6 @@ save();
 renderChat();
 renderChatFriendList();
 }
-function adminLogin(){
-const p=document.getElementById('adminPass').value;
-if(p!=='admin'){ alert('密码错误'); return; }
-state.currentUserId='u1';
-save();
-updateNavAdmin();
-showView('adminPanel');
-}
-function renderAdminPanel(){
-const el=document.getElementById('adminList');
-el.innerHTML=state.posts.map(post=>{
-const author=getUser(post.authorId);
-return '<div class="admin-card">' +
-'<div class="post-meta">' + escapeHtml(author.name) + ' ' + (post.anonymous?'<span style="color:#00d4ff">[匿名]</span>':'') + ' · ' + relativeTime(post.time) + '</div>' +
-'<div class="card-content">' + escapeHtml(post.content) + '</div>' +
-'<div class="admin-actions">' +
-'<button class="btn-danger" onclick="deletePost(' + post.id + ')">删除投稿</button>' +
-'</div>' +
-'</div>';
-}).join('')||'<div style="color:#94a3b8">暂无投稿</div>';
-}
-function deletePost(id){
-if(!confirm('确定删除这条投稿吗？')) return;
-state.posts=state.posts.filter(p=>p.id!==id);
-save();
-renderAdminPanel();
-renderWall();
-}
-
 function openProfileEntry(){
   const sel = document.getElementById('profileLoginSelect');
   const users = (state.users||[]).filter(u=>!u.kicked);

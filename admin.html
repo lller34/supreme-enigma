@@ -195,9 +195,11 @@
   }
   load();
 
-  if(state.currentUserId !== 'u1'){
-    location.href = 'admin-login.html';
-  }
+  try{
+    if(state.currentUserId !== 'u1' || sessionStorage.getItem('jnsjxs_admin_ok') !== '1'){
+      location.href = 'admin-login.html';
+    }
+  }catch(e){ location.href = 'admin-login.html'; }
 
   function getUser(id){
     var u = state.users.find(function(x){ return x.id === id; });
@@ -228,6 +230,7 @@
   function logout(){
     state.currentUserId = null;
     save();
+    try{ sessionStorage.removeItem('jnsjxs_admin_ok'); }catch(e){}
     location.href = 'admin-login.html';
   }
 
