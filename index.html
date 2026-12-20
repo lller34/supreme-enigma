@@ -37,6 +37,11 @@ main{max-width:1200px;margin:0 auto;padding:1rem}
 .wall-title{font-size:1.25rem;font-weight:800;display:flex;align-items:center;gap:0.6rem}
 .wall-title .count{color:#00d4ff;font-variant-numeric:tabular-nums}
 .wall-sub{color:#94a3b8;font-size:0.95rem}
+.wall-search{position:relative;margin:0 0 1.1rem}
+.wall-search input{width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:0.8rem 1rem 0.8rem 2.5rem;color:#e8eaf2;font:inherit;outline:none;transition:.2s}
+.wall-search input:focus{border-color:#00d4ff;box-shadow:0 0 0 3px rgba(0,212,255,0.12)}
+.wall-search::before{content:"🔍";position:absolute;left:0.9rem;top:50%;transform:translateY(-50%);font-size:0.9rem;opacity:.6;pointer-events:none}
+.view-count{display:inline-flex;align-items:center;gap:0.25rem;color:#94a3b8;font-size:0.8rem;font-weight:600}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.25rem}
 .card{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:1.1rem;backdrop-filter:blur(12px);position:relative;transition:transform .2s,border-color .2s,box-shadow .2s;display:flex;flex-direction:column;gap:0.9rem}
 .card:hover{border-color:rgba(0,212,255,0.25);transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,0.45)}
@@ -198,6 +203,9 @@ footer{padding:1.8rem 1rem 2.2rem}}
 <div class="wall-header">
 <div class="wall-title">匿名墙 <span class="count" id="postCount">0</span> 条</div>
 <div class="wall-sub">表白 · 互助 · 寻人寻物 · 碎碎念</div>
+</div>
+<div class="wall-search">
+<input id="wallSearch" type="search" placeholder="搜索帖子内容或作者..." oninput="renderWall()">
 </div>
 <div class="grid" id="wallGrid"></div>
 </section>
@@ -421,18 +429,31 @@ try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(e){}
 }catch(e){ console.error('showView error', e); }
 }
 function updateNavAdmin(){ /* 后台入口已独立为页面，不再显示于主页导航 */ }
+var __viewedThisSession = {};
 function renderWall(){
 const grid=document.getElementById('wallGrid');
 const count=document.getElementById('postCount');
 if(!grid) return;
 grid.innerHTML='';
-count.textContent=state.posts.length;
+const searchEl=document.getElementById('wallSearch');
+const kw=searchEl?searchEl.value.trim().toLowerCase():'';
+let list=[...state.posts].reverse();
+if(kw){
+  list=list.filter(function(post){
+    const a=getUser(post.authorId);
+    const nm=post.anonymous?'匿名用户':(a.name||'');
+    return String(post.content||'').toLowerCase().indexOf(kw)!==-1 || String(nm).toLowerCase().indexOf(kw)!==-1;
+  });
+}
+count.textContent=list.length;
+let __viewsChanged=false;
 const me=state.currentUserId?getUser(state.currentUserId):null;
-[...state.posts].reverse().forEach(post=>{
+list.forEach(post=>{
 const isAnon=post.anonymous;
 const author=getUser(post.authorId);
 const showName = isAnon ? '匿名用户' : author.name;
 const showAvatar = isAnon ? ANON_AVATAR : (author.avatar||defaultAvatar(author.name));
+if(!__viewedThisSession[post.id]){ __viewedThisSession[post.id]=true; post.views=(post.views||0)+1; __viewsChanged=true; }
 const card=document.createElement('article');
 card.className='card';
 card.innerHTML='<div class="card-header">' +
@@ -456,6 +477,7 @@ return '<div class="reply"><img class="avatar" src="' + (ra.avatar||defaultAvata
 '</div>' +
 '<div class="card-meta">' +
 '<div class="actions">' +
+'<span class="view-count">👁 ' + (post.views||0) + '</span>' +
 '<button class="like-btn ' + (post.likedBy.includes(me?me.id:'guest')?'liked':'') + '" onclick="toggleLike(' + post.id + ')" aria-label="点赞">' +
 '<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>' +
 '<span class="count">' + post.likes + '</span></button>' +
@@ -464,6 +486,7 @@ return '<div class="reply"><img class="avatar" src="' + (ra.avatar||defaultAvata
 '</div>';
 grid.appendChild(card);
 });
+if(__viewsChanged){ try{ save(); }catch(e){} }
 }
 function toggleReplyBox(postId){
 const box=document.getElementById('replies-'+postId).querySelector('.reply-input');

@@ -151,7 +151,7 @@ function renderPosts(){
       '<div class="pi-top"><img class="pi-av" src="' + avatar + '" alt="">' +
         '<div class="pi-meta"><div class="pi-name">' + escapeHtml(name) + pins + '</div><div class="pi-channel">' + channel + '</div></div></div>' +
       '<div class="pi-content">' + escapeHtml(post.content) + '</div>' +
-      '<div class="pi-foot"><div class="pi-info">' + fmtDate(post.time) + ' · 赞 ' + likes + '</div>' +
+      '<div class="pi-foot"><div class="pi-info">' + fmtDate(post.time) + ' · 浏览 ' + (post.views || 0) + ' · 赞 ' + likes + '</div>' +
         '<div class="pi-actions">' +
           '<button class="icon-btn pin' + (post.pinned ? ' active' : '') + '" data-id="' + escapeHtml(post.id) + '" data-action="togglePin" title="' + (post.pinned ? '取消置顶' : '置顶') + '">' + PIN_SVG + '</button>' +
           '<button class="icon-btn del" data-id="' + escapeHtml(post.id) + '" data-action="deletePost" title="删除帖子">' + DEL_SVG + '</button>' +
