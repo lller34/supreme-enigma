@@ -177,6 +177,7 @@ function renderPosts(){
   });
 }
 function togglePin(id){
+  __lastLocalOp = Date.now();
   var post = state.posts.find(function(p){ return p.id === id; });
   if(!post) return;
   post.pinned = !post.pinned;
@@ -185,6 +186,7 @@ function togglePin(id){
   showToast(post.pinned ? '已置顶' : '已取消置顶');
 }
 function deletePost(id){
+  __lastLocalOp = Date.now();
   if(!confirm('确定删除这条投稿吗？')) return;
   state.posts = state.posts.filter(function(p){ return p.id !== id; });
   save();
@@ -211,6 +213,7 @@ function renderUsers(){
   });
 }
 function removeUser(uid){
+  __lastLocalOp = Date.now();
   var u = getUser(uid);
   if(!u || u.id === state.currentUserId) return;
   if(!confirm('确定将「' + u.name + '」移出网站吗？')) return;
@@ -226,10 +229,13 @@ renderPosts();
 /* ===== 云端同步 (Cloudflare KV via /api/wall) ===== */
 var __cloudReady=false, __cloudTimer=null, __cloudLock=false, __lastCloudUpdated=0;
 function __cloudPayload(){ return { users: state.users||[], posts: state.posts||[], friends: state.friends||[], chats: state.chats||{}, updatedAt: Date.now() }; }
-async function __pushCloudNow(){ try{ await fetch('/api/wall', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(__cloudPayload()) }); }catch(e){} }
-function __scheduleCloudPush(){ if(!__cloudReady) return; if(__cloudTimer) clearTimeout(__cloudTimer); __cloudTimer = setTimeout(function(){ __cloudTimer=null; __pushCloudNow(); }, 300); }
+var __pushing=false, __pushQueued=false, __lastLocalOp=0;
+async function __pushCloudNow(){ if(__pushing){ __pushQueued=true; return; } __pushing=true; try{ await fetch('/api/wall', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(__cloudPayload()) }); }catch(e){} __pushing=false; if(__pushQueued){ __pushQueued=false; __pushCloudNow(); } }
+function __scheduleCloudPush(){ __pushCloudNow(); }
 async function __pullCloud(){ try{ var r = await fetch('/api/wall?t='+Date.now(), { cache:'no-store' }); if(!r.ok) return null; var d = await r.json(); if(!d || d.empty || !d.users) return null; return d; }catch(e){ return null; } }
 async function __syncNow(onApplied, force){
+  if(__pushing || __pushQueued) return false;
+  if(Date.now() - __lastLocalOp < 2500) return false;
   var d = await __pullCloud();
   if(!d){ if(!__cloudReady){ __cloudReady = true; if((state.users||[]).length || (state.posts||[]).length || (state.chats && Object.keys(state.chats).length)){ await __pushCloudNow(); } } return false; }
   if(!force && d.updatedAt && d.updatedAt === __lastCloudUpdated) return false;

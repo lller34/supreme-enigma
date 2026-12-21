@@ -1055,10 +1055,12 @@ function handleFriendRequest(id, action){
  
 }
 function __cloudPayload(){ return { users: state.users||[], posts: state.posts||[], friends: state.friends||[], chats: state.chats||{}, updatedAt: Date.now() }; }
-async function __pushCloudNow(){ try{ await fetch('/api/wall', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(__cloudPayload()) }); }catch(e){} }
-function __scheduleCloudPush(){ if(!__cloudReady) return; if(__cloudTimer) clearTimeout(__cloudTimer); __cloudTimer = setTimeout(function(){ __cloudTimer=null; __pushCloudNow(); }, 300); }
+var __pushing=false, __pushQueued=false;
+async function __pushCloudNow(){ if(__pushing){ __pushQueued=true; return; } __pushing=true; try{ await fetch('/api/wall', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(__cloudPayload()) }); }catch(e){} __pushing=false; if(__pushQueued){ __pushQueued=false; __pushCloudNow(); } }
+function __scheduleCloudPush(){ __pushCloudNow(); }
 async function __pullCloud(){ try{ var r = await fetch('/api/wall?t='+Date.now(), { cache:'no-store' }); if(!r.ok) return null; var d = await r.json(); if(!d || d.empty || !d.users) return null; return d; }catch(e){ return null; } }
 async function __syncNow(onApplied, force){
+  if(__pushing || __pushQueued) return false;
   var d = await __pullCloud();
   if(!d){ if(!__cloudReady){ __cloudReady = true; if((state.users||[]).length || (state.posts||[]).length || (state.chats && Object.keys(state.chats).length)){ await __pushCloudNow(); } } return false; }
   if(!force && d.updatedAt && d.updatedAt === __lastCloudUpdated) return false;
