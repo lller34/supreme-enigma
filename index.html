@@ -235,7 +235,6 @@ footer{padding:1.8rem 1rem 2.2rem}}
 <a href="#" onclick="openPostModal()">发布投稿</a>
 <a href="#" onclick="showView('about')">关于我们</a>
 <a href="#" onclick="openProfileEntry()">个人中心</a>
-<a href="#" onclick="openFriendReqModal()">好友申请<span class="tab-badge" id="friendReqBadge" style="display:none">0</span></a>
 </div>
 </div>
 </nav>
@@ -432,14 +431,6 @@ footer{padding:1.8rem 1rem 2.2rem}}
   </div>
 </div>
 
-<!-- 好友申请弹窗 -->
-<div class="overlay" id="friendReqOverlay" onclick="closeFriendReq()">
-  <div class="modal" onclick="event.stopPropagation()" style="max-width:440px">
-    <button class="close" onclick="closeFriendReq()">×</button>
-    <h2>好友申请</h2>
-    <div id="friendReqList"></div>
-  </div>
-</div>
 <div class="toast" id="toast">✅ 投稿成功，审核后上墙</div>
 <footer>
 <div class="socials">
@@ -1061,40 +1052,8 @@ function handleFriendRequest(id, action){
     showToast('已同意好友申请');
   } else showToast('已拒绝');
   save();
-  renderFriendReqBadge();
-  if(document.getElementById('friendReqOverlay').style.display==='flex') openFriendReqModal();
+ 
 }
-function pendingRequests(){ return (state.friendRequests||[]).filter(r=>r.to===state.currentUserId&&r.status==='pending'); }
-function renderFriendReqBadge(){
-  const b=document.getElementById('friendReqBadge');
-  if(!b) return;
-  const n=pendingRequests().length;
-  b.textContent=n; b.style.display=n?'inline-block':'none';
-}
-function openFriendReqModal(){
-  if(!requireLogin()) return;
-  const reqs=pendingRequests();
-  const el=document.getElementById('friendReqList');
-  if(!reqs.length){ el.innerHTML='<div class="empty">暂无好友申请</div>'; }
-  else {
-    el.innerHTML=reqs.map(r=>{
-      const u=getUser(r.from);
-      return '<div class="friend-req-item">' +
-        '<img class="fi-av" src="' + (u.avatar||defaultAvatar(u.name)) + '" alt="">' +
-        '<div class="info"><div>' + escapeHtml(u.name) + '</div><div>UID：' + escapeHtml(u.id) + ' · 想加你为好友</div></div>' +
-        '<div class="fr-btns">' +
-          '<button class="fr-agree" onclick="handleFriendRequest(\'' + r.id + '\',\'accept\')">同意</button>' +
-          '<button class="fr-refuse" onclick="handleFriendRequest(\'' + r.id + '\',\'reject\')">拒绝</button>' +
-        '</div></div>';
-    }).join('');
-  }
-  document.getElementById('friendReqOverlay').style.display='flex';
-  renderFriendReqBadge();
-}
-function closeFriendReq(){ document.getElementById('friendReqOverlay').style.display='none'; }
-
-/* ===== 云端同步 (Cloudflare KV via /api/wall) ===== */
-var __cloudReady=false, __cloudTimer=null, __cloudLock=false, __lastCloudUpdated=0;
 function __cloudPayload(){ return { users: state.users||[], posts: state.posts||[], friends: state.friends||[], chats: state.chats||{}, updatedAt: Date.now() }; }
 async function __pushCloudNow(){ try{ await fetch('/api/wall', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(__cloudPayload()) }); }catch(e){} }
 function __scheduleCloudPush(){ if(!__cloudReady) return; if(__cloudTimer) clearTimeout(__cloudTimer); __cloudTimer = setTimeout(function(){ __cloudTimer=null; __pushCloudNow(); }, 300); }
@@ -1125,7 +1084,7 @@ async function __syncNow(onApplied, force){
 }
 (function(){ var __origSave = save; save = function(){ var r = __origSave(); __scheduleCloudPush(); return r; }; })();
 
-__syncNow(function(){ renderWall(); updateNavAdmin(); renderFriendReqBadge(); }, true);
+__syncNow(function(){ renderWall(); updateNavAdmin();; }, true);
 (function(){
   try{
     var p=new URLSearchParams(location.search);
@@ -1133,8 +1092,8 @@ __syncNow(function(){ renderWall(); updateNavAdmin(); renderFriendReqBadge(); },
     if(uid && state.users.some(function(u){ return u.id===uid; })){ setTimeout(function(){ openUserCard(uid); }, 500); }
   }catch(e){}
 })();
-window.addEventListener('focus', function(){ __syncNow(function(){ renderWall(); updateNavAdmin(); renderFriendReqBadge(); }); });
-document.addEventListener('visibilitychange', function(){ if(!document.hidden){ __syncNow(function(){ renderWall(); updateNavAdmin(); renderFriendReqBadge(); }); } });
+window.addEventListener('focus', function(){ __syncNow(function(){ renderWall(); updateNavAdmin();; }); });
+document.addEventListener('visibilitychange', function(){ if(!document.hidden){ __syncNow(function(){ renderWall(); updateNavAdmin();; }); } });
 
 </script>
 </body>
